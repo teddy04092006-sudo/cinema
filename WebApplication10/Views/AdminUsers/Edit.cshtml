@@ -1,0 +1,40 @@
+@model UserForm
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+	var isNew = Model.UserId == 0;
+	var isMe = ViewBag.IsMe is true;
+	ViewData["Title"] = isNew ? "Thêm tài khoản" : "Sửa tài khoản";
+}
+<section class="wrap sec">
+	<div class="page-head"><h1>@ViewData["Title"]</h1></div>
+	<div class="panel formcard">
+		<form method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.UserId.ToString())">
+			<div asp-validation-summary="ModelOnly" class="msg bad"></div>
+			<div class="fgrid">
+				<div class="field"><label asp-for="FullName">Họ tên</label><input class="input" asp-for="FullName" /><span class="err" asp-validation-for="FullName"></span></div>
+				<div class="field"><label asp-for="Email">Email (dùng để đăng nhập)</label><input class="input" type="email" asp-for="Email" /><span class="err" asp-validation-for="Email"></span></div>
+				<div class="field"><label asp-for="Phone">Số điện thoại</label><input class="input" asp-for="Phone" /><span class="err" asp-validation-for="Phone"></span></div>
+				<div class="field"><label asp-for="Address">Địa chỉ</label><input class="input" asp-for="Address" /><span class="err" asp-validation-for="Address"></span></div>
+				<div class="field"><label asp-for="RoleId">Vai trò</label>
+					<select class="input" asp-for="RoleId" asp-items="@((List<SelectListItem>)ViewBag.Roles)" disabled="@isMe"><option value="0">-- Chọn vai trò --</option></select>
+					@if (isMe) { <input type="hidden" asp-for="RoleId" /><span class="hint">Bạn không thể tự đổi vai trò của mình.</span> }
+					<span class="err" asp-validation-for="RoleId"></span></div>
+				<div class="field"><label asp-for="Password">@(isNew ? "Mật khẩu" : "Mật khẩu mới")</label><input class="input" type="password" asp-for="Password" autocomplete="new-password" value="" />
+					<span class="hint">@(isNew ? "Tối thiểu 6 ký tự." : "Để trống nếu không đổi mật khẩu.")</span><span class="err" asp-validation-for="Password"></span></div>
+				<div class="field full">
+					@if (isMe)
+					{
+						<input type="hidden" asp-for="IsActive" value="true" />
+						<span class="hint">Bạn không thể tự khóa tài khoản của mình.</span>
+					}
+					else
+					{
+						<label class="check"><input type="checkbox" asp-for="IsActive" /> Tài khoản đang hoạt động (bỏ chọn để khóa)</label>
+					}
+				</div>
+			</div>
+			<button type="submit" class="btn btn-primary">Lưu</button>
+			<a asp-action="Index" class="btn btn-ghost">Hủy</a>
+		</form>
+	</div>
+</section>

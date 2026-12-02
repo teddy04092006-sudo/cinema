@@ -1,0 +1,63 @@
+@model List<TicketChangeRequest>
+@{
+	ViewData["Title"] = "Yêu cầu đổi/trả vé";
+}
+<section class="wrap sec">
+	<div class="page-head"><h1>Yêu cầu đổi/trả vé</h1></div>
+
+	@if (Model.Count == 0)
+	{
+		<div class="empty">
+			<h3>Chưa có yêu cầu nào</h3>
+			<p>Mở một đơn đã thanh toán trong mục Vé của tôi để gửi yêu cầu đổi hoặc trả vé.</p>
+			<a asp-controller="Booking" asp-action="MyTickets" class="btn btn-primary">Vé của tôi</a>
+		</div>
+	}
+	else
+	{
+		<div class="panel" style="overflow:auto">
+			<table class="tbl">
+				<thead><tr><th>Gửi lúc</th><th>Đơn</th><th>Phim</th><th>Loại</th><th>Chi tiết</th><th>Trạng thái</th><th></th></tr></thead>
+				<tbody>
+				@foreach (var r in Model)
+				{
+					<tr>
+						<td>@r.RequestedAt.ToString("HH:mm dd/MM/yyyy")</td>
+						<td><a asp-controller="Booking" asp-action="Confirmation" asp-route-bookingId="@r.BookingId">#@r.BookingId</a></td>
+						<td>@r.Booking.Showtime.Movie.Title</td>
+						<td>@ChangeTypes.Label(r.RequestType)</td>
+						<td>
+							@if (r.RequestType == ChangeTypes.Exchange && r.NewShowtime != null)
+							{
+								<span>Sang suất @r.NewShowtime.StartTime.ToString("HH:mm dd/MM/yyyy"), @r.NewShowtime.Room.RoomName</span>
+							}
+							else if (r.RefundAmount != null)
+							{
+								<span>Hoàn @r.RefundAmount.Value.ToString("N0") đ</span>
+								@if (!string.IsNullOrEmpty(r.RefundMethod))
+								{
+									<div class="muted" style="font-size:13px">
+										@RefundMethods.Label(r.RefundMethod)@(r.RefundedAt != null ? " lúc " + r.RefundedAt.Value.ToString("HH:mm dd/MM/yyyy") : "")@(string.IsNullOrEmpty(r.RefundTransactionCode) ? "" : " · mã " + r.RefundTransactionCode)
+									</div>
+								}
+							}
+							else { <span class="muted">@r.Reason</span> }
+							@if (!string.IsNullOrWhiteSpace(r.ReviewNote)) { <div class="muted" style="font-size:13px">Ghi chú quản lý: @r.ReviewNote</div> }
+						</td>
+						<td><span class="badge @ChangeStatuses.Badge(r.Status)">@ChangeStatuses.Label(r.Status)</span></td>
+						<td class="num">
+							@if (r.Status == ChangeStatuses.Pending)
+							{
+								<form asp-action="Withdraw" method="post" class="inline" onsubmit="return confirm('Rút lại yêu cầu này?');">
+									<input type="hidden" name="requestId" value="@r.RequestId" />
+									<button type="submit" class="btn btn-ghost btn-sm">Rút lại</button>
+								</form>
+							}
+						</td>
+					</tr>
+				}
+				</tbody>
+			</table>
+		</div>
+	}
+</section>

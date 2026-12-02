@@ -1,0 +1,86 @@
+@model Booking
+@{
+	var problem = ViewBag.Problem as string;
+	var type = (string)ViewBag.Type;
+	var options = (List<Showtime>)ViewBag.Options;
+	var st = Model.Showtime;
+	var oldTotal = Model.BookingDetails.Sum(d => d.Price);
+	ViewData["Title"] = "Yêu cầu đổi/trả vé";
+}
+<section class="wrap sec">
+	<div class="page-head"><h1>Yêu cầu đổi/trả vé</h1></div>
+
+
+	<div class="panel formcard">
+		<h3>Đơn #@Model.BookingId: @st.Movie.Title</h3>
+		<div class="muted">@st.Room.Cinema.CinemaName, @st.Room.RoomName, @st.StartTime.ToString("HH:mm, dd/MM/yyyy")</div>
+		<div class="chips" style="margin:10px 0">
+			@foreach (var d in Model.BookingDetails.OrderBy(d => d.Seat.RowNumber).ThenBy(d => d.SeatId))
+			{
+				<span class="chip" style="cursor:default">@d.Seat.SeatNumber</span>
+			}
+		</div>
+
+		@if (problem != null)
+		{
+			<div class="msg bad">@problem</div>
+			<a asp-controller="Booking" asp-action="Confirmation" asp-route-bookingId="@Model.BookingId" class="btn btn-ghost">Quay lại đơn</a>
+		}
+		else
+		{
+			<p class="muted" style="font-size:14px">Yêu cầu sẽ được <b>quản lý duyệt</b>. Vé chỉ được đổi hoặc hoàn sau khi có kết quả duyệt.</p>
+			<form asp-action="Create" method="post">
+				<input type="hidden" name="bookingId" value="@Model.BookingId" />
+				<div class="field">
+					<label>Loại yêu cầu</label>
+					<label class="check"><input type="radio" name="type" value="Refund" @(type == "Refund" ? "checked" : "") /> Trả vé (hoàn @Model.TotalAmount.ToString("N0") đ nếu được duyệt)</label>
+					<label class="check" style="margin-top:6px"><input type="radio" name="type" value="Exchange" @(type == "Exchange" ? "checked" : "") /> Đổi sang suất chiếu khác của cùng phim</label>
+				</div>
+
+				<div class="field" id="exchange-box">
+					<label>Suất muốn đổi sang</label>
+					@if (options.Count == 0)
+					{
+						<div class="muted">Hiện chưa có suất nào khác của phim này để đổi.</div>
+					}
+					else
+					{
+						<div class="opt-list">
+							@foreach (var o in options)
+							{
+								<label class="opt">
+									<input type="radio" name="newShowtimeId" value="@o.ShowtimeId" />
+									<span><b>@o.StartTime.ToString("HH:mm, dd/MM/yyyy")</b> · @o.Room.Cinema.CinemaName, @o.Room.RoomName (@o.Room.RoomType) · vé từ @o.Price.ToString("N0") đ</span>
+								</label>
+							}
+						</div>
+						<span class="hint">Hệ thống tự xếp ghế cùng loại còn trống. Giá vé suất mới không được cao hơn @oldTotal.ToString("N0") đ bạn đã trả (phần chênh lệch thấp hơn không hoàn lại).</span>
+					}
+				</div>
+
+				<div class="field">
+					<label for="reason">Lý do</label>
+					<textarea class="input" id="reason" name="reason" maxlength="500" required placeholder="Ví dụ: bận việc đột xuất"></textarea>
+				</div>
+				<button type="submit" class="btn btn-primary">Gửi yêu cầu</button>
+				<a asp-controller="Booking" asp-action="Confirmation" asp-route-bookingId="@Model.BookingId" class="btn btn-ghost">Hủy</a>
+			</form>
+		}
+	</div>
+</section>
+
+@section Scripts {
+	<script>
+		(function () {
+			var box = document.getElementById('exchange-box');
+			if (!box) return;
+			var radios = document.querySelectorAll('input[name="type"]');
+			function sync() {
+				var ex = document.querySelector('input[name="type"]:checked');
+				box.style.display = ex && ex.value === 'Exchange' ? '' : 'none';
+			}
+			radios.forEach(function (r) { r.addEventListener('change', sync); });
+			sync();
+		})();
+	</script>
+}

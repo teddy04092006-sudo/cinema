@@ -1,0 +1,34 @@
+@model List<FnbItem>
+@{
+	ViewData["Title"] = "Quản lý bắp nước (F&B)";
+}
+<section class="wrap sec">
+	<div class="page-head">
+		<h1>Quản lý bắp nước (F&amp;B)</h1>
+		<div class="actions"><a asp-action="Create" class="btn btn-primary"><i class="fa fa-plus"></i> Thêm món</a></div>
+	</div>
+	<div class="panel" style="overflow:auto">
+		<table class="tbl">
+			<thead><tr><th>Món</th><th>Nhóm</th><th class="num">Giá</th><th>Trạng thái</th><th></th></tr></thead>
+			<tbody>
+			@foreach (var f in Model)
+			{
+				<tr class="@(f.IsActive ? "" : "dim")">
+					<td><b>@f.Name</b>@if (!string.IsNullOrWhiteSpace(f.Description)) { <div class="muted" style="font-size:13px">@f.Description</div> }</td>
+					<td>@f.Category</td>
+					<td class="num">@f.Price.ToString("N0") đ</td>
+					<td><span class="badge @(f.IsActive ? "b-ok" : "b-bad")">@(f.IsActive ? "Đang bán" : "Ngừng bán")</span></td>
+					<td>
+						<div class="rowact">
+							<a asp-action="Edit" asp-route-id="@f.FnbItemId" class="btn btn-ghost btn-sm">Sửa</a>
+							<form asp-action="Delete" asp-route-id="@f.FnbItemId" method="post" class="inline" onsubmit="return confirm('Xóa hoặc ngừng bán món này?');">
+								<button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+							</form>
+						</div>
+					</td>
+				</tr>
+			}
+			</tbody>
+		</table>
+	</div>
+</section>

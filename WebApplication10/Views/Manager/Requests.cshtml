@@ -1,0 +1,88 @@
+@model List<TicketChangeRequest>
+@{
+	ViewData["Title"] = "Duyệt đổi/trả vé";
+	var status = (string)ViewBag.Status;
+	var tabs = new[] { ("Pending", "Chờ duyệt"), ("Approved", "Đã duyệt"), ("Rejected", "Bị từ chối"), ("Cancelled", "Đã rút lại") };
+}
+<section class="wrap sec">
+	<div class="page-head"><h1>Duyệt yêu cầu đổi/trả vé</h1></div>
+
+	<div class="tabs" style="margin-bottom:18px">
+		@foreach (var t in tabs)
+		{
+			<a class="tab @(status == t.Item1 ? "on" : "")" asp-action="Requests" asp-route-status="@t.Item1">@t.Item2</a>
+		}
+	</div>
+
+	@if (Model.Count == 0)
+	{
+		<div class="empty"><h3>Không có yêu cầu nào</h3></div>
+	}
+
+	@foreach (var r in Model)
+	{
+		var b = r.Booking;
+		<article class="reqcard">
+			<header>
+				<div>
+					<b>@ChangeTypes.Label(r.RequestType) · Đơn #@b.BookingId</b>
+					<span class="badge @ChangeStatuses.Badge(r.Status)" style="margin-left:8px">@ChangeStatuses.Label(r.Status)</span>
+				</div>
+				<div class="muted">Gửi bởi @r.RequestedBy.FullName lúc @r.RequestedAt.ToString("HH:mm dd/MM/yyyy")</div>
+			</header>
+			<div class="cols">
+				<div>
+					<div><b>@b.Showtime.Movie.Title</b></div>
+					<div class="muted">Khách: @(b.Channel == Channels.Pos ? "Mua tại quầy" : b.User.FullName)</div>
+					<div class="muted">Suất hiện tại: @b.Showtime.StartTime.ToString("HH:mm dd/MM/yyyy"), @b.Showtime.Room.RoomName</div>
+					<div class="chips" style="margin-top:6px">
+						@foreach (var d in b.BookingDetails.OrderBy(d => d.Seat.RowNumber).ThenBy(d => d.SeatId))
+						{
+							<span class="chip" style="cursor:default">@d.Seat.SeatNumber</span>
+						}
+					</div>
+				</div>
+				<div>
+					@if (r.RequestType == ChangeTypes.Refund)
+					{
+						<div>Hoàn tiền: <b>@(r.RefundAmount ?? b.TotalAmount).ToString("N0") đ</b></div>
+						@if (r.RefundMethod != null)
+						{
+							<div class="muted">@RefundMethods.Label(r.RefundMethod)@(r.RefundedAt != null ? " lúc " + r.RefundedAt.Value.ToString("HH:mm dd/MM/yyyy") : "")@(string.IsNullOrEmpty(r.RefundTransactionCode) ? "" : " · mã " + r.RefundTransactionCode)</div>
+						}
+						else if (b.Channel == Channels.Online)
+						{
+							<div class="muted">Khi duyệt, tiền được cộng ngay vào Ví AOV của khách. Ghế được nhả, vé bị hủy.</div>
+						}
+						else
+						{
+							<div class="muted">Đơn mua tại quầy: duyệt xong hoàn tiền trực tiếp cho khách tại quầy. Ghế được nhả, vé bị hủy.</div>
+						}
+					}
+					else if (r.NewShowtime != null)
+					{
+						<div>Đổi sang: <b>@r.NewShowtime.StartTime.ToString("HH:mm dd/MM/yyyy")</b></div>
+						<div class="muted">@r.NewShowtime.Room.Cinema.CinemaName, @r.NewShowtime.Room.RoomName · vé từ @r.NewShowtime.Price.ToString("N0") đ</div>
+						<div class="muted">Hệ thống tự xếp ghế cùng loại còn trống khi duyệt.</div>
+					}
+				</div>
+			</div>
+			<div class="reason"><b>Lý do:</b> @r.Reason</div>
+
+			@if (r.Status == ChangeStatuses.Pending)
+			{
+				<form class="review" method="post">
+					@Html.AntiForgeryToken()
+					<input type="hidden" name="requestId" value="@r.RequestId" />
+					<div class="field" style="margin:0"><label>Ghi chú cho khách (không bắt buộc)</label><input class="input" name="note" maxlength="500" /></div>
+					<button type="submit" asp-action="Approve" class="btn btn-primary" onclick="return confirm('Duyệt yêu cầu này?');">Duyệt</button>
+					<button type="submit" asp-action="Reject" class="btn btn-danger" onclick="return confirm('Từ chối yêu cầu này?');">Từ chối</button>
+				</form>
+			}
+			else if (r.ReviewedAt != null)
+			{
+				<div class="muted" style="font-size:13px">Xử lý lúc @r.ReviewedAt.Value.ToString("HH:mm dd/MM/yyyy")@(r.ReviewedBy != null ? " bởi " + r.ReviewedBy.FullName : "")@(string.IsNullOrWhiteSpace(r.ReviewNote) ? "" : ". Ghi chú: " + r.ReviewNote)</div>
+			}
+		</article>
+	}
+</section>

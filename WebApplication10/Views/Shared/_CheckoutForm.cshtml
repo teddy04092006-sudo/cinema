@@ -1,0 +1,117 @@
+@model CheckoutViewModel
+@{
+	var st = Model.Showtime;
+	var remaining = (int)Math.Max(0, (Model.ExpiresAt - DateTime.Now).TotalSeconds);
+	var payController = Model.IsPos ? "Pos" : "Booking";
+	var seatsAction = Model.IsPos ? "Seats" : "SeatMap";
+	var expiredUrl = Url.Action(seatsAction, payController, new { showtimeId = st.ShowtimeId });
+}
+
+<section class="wrap">
+	<div class="steps" aria-label="Các bước đặt vé">
+		<span><b><i class="fa fa-check" style="font-size:12px"></i></b> Chọn ghế</span><i class="sep"></i>
+		<span class="now"><b>2</b> Bắp nước và thanh toán</span><i class="sep"></i>
+		<span><b>3</b> Nhận vé</span>
+	</div>
+
+	<form asp-controller="@payController" asp-action="Pay" method="post" id="payform" class="co-grid"
+		  data-url="@Url.Action("ApplyPromo", "Booking")" data-seconds="@remaining" data-expired="@expiredUrl">
+		<input type="hidden" name="showtimeId" value="@st.ShowtimeId" />
+
+		<div>
+			<div class="timer" id="timer" role="timer">
+				<i class="fa fa-hourglass-half"></i>
+				<span>Ghế được giữ trong</span> <b id="clock">--:--</b>
+			</div>
+
+			@if (Model.FnbItems.Count > 0)
+			{
+				<div class="panel">
+					<h3>Bắp nước <small class="muted">(không bắt buộc)</small></h3>
+					@foreach (var group in Model.FnbItems.GroupBy(f => f.Category))
+					{
+						<div class="fnb-group">
+							<h4>@group.Key</h4>
+							@foreach (var f in group)
+							{
+								<div class="fnb-row" data-price="@((long)f.Price)">
+									<div>
+										<b>@f.Name</b>
+										@if (!string.IsNullOrWhiteSpace(f.Description)) { <small>@f.Description</small> }
+									</div>
+									<span class="price">@f.Price.ToString("N0") đ</span>
+									<div class="stepper">
+										<button type="button" data-step="-1" aria-label="Bớt @f.Name">−</button>
+										<input class="qty" type="number" name="fnb[@f.FnbItemId]" value="0" min="0" max="@Pricing.MaxFnbPerItem" readonly aria-label="Số lượng @f.Name" />
+										<button type="button" data-step="1" aria-label="Thêm @f.Name">+</button>
+									</div>
+								</div>
+							}
+						</div>
+					}
+				</div>
+			}
+
+			<div class="panel">
+				<h3>Phương thức thanh toán</h3>
+				<label class="pay"><input type="radio" name="paymentMethod" value="vietqr" checked /><i class="fa fa-qrcode"></i><span>Thanh toán bằng mã QR</span></label>
+				@if (Model.IsPos)
+				{
+					<label class="pay"><input type="radio" name="paymentMethod" value="cash" /><i class="fa fa-money"></i><span>Tiền mặt tại quầy</span></label>
+				}
+				else if (Model.WalletBalance != null)
+				{
+					<label class="pay"><input type="radio" name="paymentMethod" value="wallet" id="paywallet" data-balance="@((long)Model.WalletBalance.Value)" /><i class="fa fa-credit-card"></i><span>Ví AOV <small class="muted">(số dư @Model.WalletBalance.Value.ToString("N0") đ, thanh toán xong có vé ngay)</small></span></label>
+					<div class="msg bad hide" id="walletwarn" aria-live="polite">Số dư ví không đủ cho đơn này. Hãy chọn thanh toán bằng mã QR.</div>
+				}
+			</div>
+
+			@if (Model.IsPos)
+			{
+				<div class="panel">
+					<h3>Email nhận vé <small class="muted">(không bắt buộc)</small></h3>
+					<input class="input" type="email" name="contactEmail" placeholder="khach@example.com" autocomplete="off" maxlength="150" />
+					<div class="muted" style="font-size:13px;margin-top:6px">Có email thì vé điện tử được gửi kèm mã QR. Khách vẫn nhận vé in tại quầy.</div>
+				</div>
+			}
+
+			<div class="panel">
+				<h3>Mã khuyến mãi</h3>
+				<div class="promo">
+					<input class="input" id="promo" name="promoCode" placeholder="Nhập mã giảm giá" autocomplete="off" />
+					<button type="button" class="btn btn-ghost" id="apply">Áp dụng</button>
+				</div>
+				<div class="msg" id="promomsg" aria-live="polite"></div>
+				@if (Model.Promotions.Any())
+				{
+					<div class="chips" style="margin-top:6px">
+						@foreach (var p in Model.Promotions)
+						{
+							<button type="button" class="chip" data-fill="@p.PromotionCode">@p.PromotionCode</button>
+						}
+					</div>
+				}
+				<div class="muted" style="font-size:13px;margin-top:6px">Mã giảm giá chỉ áp dụng cho tiền vé, không áp dụng cho bắp nước.</div>
+			</div>
+		</div>
+
+		<aside>
+			<div class="stub">
+				<h3>@st.Movie.Title</h3>
+				<div class="sub">@st.Room.Cinema.CinemaName, @st.Room.RoomName (@st.Room.RoomType)</div>
+				<div class="sub">@st.StartTime.ToString("HH:mm, dd/MM/yyyy")</div>
+				<div class="perf"></div>
+				@foreach (var l in Model.Lines)
+				{
+					<div class="line"><span>Ghế @l.Seat.SeatNumber <small class="muted">(@l.Seat.SeatType)</small></span><span>@l.Price.ToString("N0") đ</span></div>
+				}
+				<div class="line" style="margin-top:8px;border-top:1px solid var(--paper-line);padding-top:10px"><span>Tiền vé</span><span>@Model.Subtotal.ToString("N0") đ</span></div>
+				<div class="line hide" id="discrow"><span>Giảm giá</span><span class="off" id="disc">0 đ</span></div>
+				<div class="line hide" id="fnbrow"><span>Bắp nước</span><span id="fnb">0 đ</span></div>
+				<div class="line big"><span>Tổng cộng</span><span id="total" data-subtotal="@((long)Model.Subtotal)">@Model.Subtotal.ToString("N0") đ</span></div>
+			</div>
+			<button type="submit" class="btn btn-primary btn-block" style="margin-top:16px;padding:14px"><i class="fa fa-lock"></i> @(Model.IsPos ? "Xác nhận thanh toán" : "Thanh toán")</button>
+			<a asp-controller="@payController" asp-action="@seatsAction" asp-route-showtimeId="@st.ShowtimeId" class="btn btn-ghost btn-block" style="margin-top:10px">Đổi ghế</a>
+		</aside>
+	</form>
+</section>

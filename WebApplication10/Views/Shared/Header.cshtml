@@ -1,0 +1,88 @@
+@{
+	var signedIn = User.Identity?.IsAuthenticated == true;
+	var userName = signedIn ? User.Identity!.Name : null;
+	var isStaff = signedIn && User.IsStaffUp();
+	var isCustomer = signedIn && User.IsCustomer();
+	var isFloorStaff = signedIn && User.IsStaffOnly();   // nhân viên quầy: bán vé, soát vé, ca làm việc
+	var isManager = signedIn && User.IsManagerUp();
+	var isAdmin = signedIn && User.IsInRole(AppRoles.Admin);
+	var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+	var act = ViewContext.RouteData.Values["action"]?.ToString();
+	string Active(string c) => string.Equals(ctrl, c, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+	string On(string c, string? a = null) =>
+		string.Equals(ctrl, c, StringComparison.OrdinalIgnoreCase) && (a == null || string.Equals(act, a, StringComparison.OrdinalIgnoreCase)) ? "on" : "";
+}
+<header class="site-header">
+	<div class="wrap bar">
+		<a asp-controller="Home" asp-action="Index" class="brand" aria-label="AOV Cinemas, về trang chủ">AOV <small>CINEMAS</small></a>
+		<nav class="nav" id="nav" aria-label="Điều hướng chính">
+			<a asp-controller="Home" asp-action="Index" class="@Active("Home")">Phim</a>
+			<a asp-controller="Home" asp-action="Index" asp-fragment="uu-dai">Ưu đãi</a>
+			<a asp-controller="Home" asp-action="Index" asp-fragment="rap">Rạp chiếu</a>
+			@if (isCustomer)
+			{
+				<a asp-controller="Booking" asp-action="MyTickets" class="@(act == "MyTickets" ? "active" : "")">Vé của tôi</a>
+				<a asp-controller="Changes" asp-action="Mine" class="@Active("Changes")">Đổi/trả vé</a>
+				<a asp-controller="Wallet" asp-action="Index" class="@Active("Wallet")">Ví AOV</a>
+			}
+		</nav>
+		<div class="user">
+			@if (signedIn)
+			{
+				<span class="hello"><i class="fa fa-user-circle"></i> <b>@userName</b> <small class="muted">(@AppRoles.Label(User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value))</small></span>
+				<form asp-controller="Account" asp-action="Logout" method="post" class="inline">
+					<button type="submit" class="btn btn-ghost btn-sm"><i class="fa fa-sign-out"></i> Đăng xuất</button>
+				</form>
+			}
+			else
+			{
+				<a asp-controller="Account" asp-action="Login" class="btn btn-ghost btn-sm">Đăng nhập</a>
+				<a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-sm">Đăng ký</a>
+			}
+		</div>
+		<button class="nav-toggle" type="button" aria-label="Mở menu" aria-controls="nav" aria-expanded="false"><i class="fa fa-bars"></i></button>
+	</div>
+</header>
+@if (isStaff)
+{
+	<div class="opsbar" role="navigation" aria-label="Công cụ nhân viên và quản lý">
+		<div class="wrap">
+			<div class="grp">
+				<small>Quầy</small>
+				@if (isFloorStaff)
+				{
+					<a asp-controller="Pos" asp-action="Index" class="@On("Pos")">Bán vé</a>
+				}
+				<a asp-controller="Staff" asp-action="Scan" class="@On("Staff", "Scan")">Soát vé</a>
+				<a asp-controller="Staff" asp-action="Pending" class="@On("Staff", "Pending")" data-pending-url="@Url.Action("PendingCount", "Staff")">Đơn chờ thanh toán<span class="nbadge hide" aria-label="Đơn khách đã báo chuyển khoản"></span></a>
+				<a asp-controller="Staff" asp-action="Lookup" class="@On("Staff", "Lookup")">Tra cứu</a>
+				@if (isFloorStaff)
+				{
+					<a asp-controller="Staff" asp-action="Shift" class="@On("Staff", "Shift")">Ca làm việc</a>
+				}
+			</div>
+			@if (isManager)
+			{
+				<div class="grp">
+					<small>Quản lý</small>
+					<a asp-controller="Manager" asp-action="Requests" class="@On("Manager", "Requests")">Duyệt đổi/trả</a>
+					<a asp-controller="Manager" asp-action="Shifts" class="@On("Manager", "Shifts")">Các ca</a>
+					<a asp-controller="Admin" asp-action="Dashboard" class="@On("Admin")">Tổng quan</a>
+					<a asp-controller="AdminReports" asp-action="Index" class="@On("AdminReports")">Báo cáo</a>
+					<a asp-controller="AdminMovies" asp-action="Index" class="@On("AdminMovies")">Phim</a>
+					<a asp-controller="AdminShowtimes" asp-action="Index" class="@On("AdminShowtimes")">Suất chiếu</a>
+					<a asp-controller="AdminPromotions" asp-action="Index" class="@On("AdminPromotions")">Khuyến mãi</a>
+					<a asp-controller="AdminFnb" asp-action="Index" class="@On("AdminFnb")">F&amp;B</a>
+				</div>
+			}
+			@if (isAdmin)
+			{
+				<div class="grp">
+					<small>Quản trị</small>
+					<a asp-controller="AdminCinemas" asp-action="Index" class="@On("AdminCinemas")">Rạp và phòng</a>
+					<a asp-controller="AdminUsers" asp-action="Index" class="@On("AdminUsers")">Người dùng</a>
+				</div>
+			}
+		</div>
+	</div>
+}

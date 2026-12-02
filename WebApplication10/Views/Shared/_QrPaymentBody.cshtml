@@ -1,0 +1,111 @@
+@model Booking
+@{
+	var qr = (WebApplication10.Services.QrInfo)ViewBag.Qr;
+	var st = Model.Showtime;
+	var isPos = Model.Channel == Channels.Pos;
+	// Chỉ nhân viên quầy mới được bấm "Đã nhận được tiền". Khách chỉ có thể báo đã chuyển khoản rồi chờ xác nhận.
+	var staffConfirm = isPos || (bool)(ViewBag.StaffConfirm ?? false);
+	var submitted = (bool)(ViewBag.Submitted ?? (Model.Payment?.PaymentStatus == PaymentStatuses.Submitted));
+}
+<div class="co-grid">
+	<div>
+		@if (!isPos)
+		{
+			<ol class="paysteps" aria-label="Tiến trình thanh toán">
+				<li class="@(submitted ? "done" : "now")"><b>@(submitted ? Html.Raw("<i class=\"fa fa-check\"></i>") : Html.Raw("1"))</b><span>Chuyển khoản</span></li>
+				<li class="@(submitted ? "now" : "")"><b>2</b><span>Nhân viên xác nhận</span></li>
+				<li><b>3</b><span>Nhận vé</span></li>
+			</ol>
+		}
+
+		<div class="timer" id="timer" role="timer">
+			<i class="fa fa-hourglass-half"></i>
+			<span>@(submitted ? "Ghế được giữ cho bạn thêm" : "Đơn thanh toán hết hạn sau")</span> <b id="clock">--:--</b>
+		</div>
+
+		@if (submitted && !staffConfirm)
+		{
+			<div class="panel waitcard" role="status" aria-live="polite">
+				<div class="pulse"><span></span><span></span><span></span><i class="fa fa-university"></i></div>
+				<h3>Đang chờ nhân viên xác nhận</h3>
+				<p class="muted">Chúng tôi đã nhận yêu cầu của bạn. Nhân viên hoặc quản lý sẽ đối chiếu sao kê ngân hàng, vé chỉ được phát hành sau khi xác nhận đã nhận đủ <b>@Model.TotalAmount.ToString("N0") đ</b>.</p>
+				<p class="muted" style="margin:0"><small>Bạn có thể giữ nguyên trang này, trang sẽ tự chuyển sang vé khi được xác nhận.</small></p>
+			</div>
+		}
+
+		<div class="panel" style="text-align:center">
+			@if (!(submitted && !staffConfirm))
+			{
+				<h3>Quét mã để thanh toán</h3>
+				<p class="muted">Mở app ngân hàng bất kỳ và quét mã VietQR bên dưới</p>
+				<div class="qrbox">
+					<img src="@qr.Image" alt="Mã QR thanh toán" />
+					<span class="scan" aria-hidden="true"></span>
+					<i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+				</div>
+			}
+			else
+			{
+				<h3>Thông tin chuyển khoản</h3>
+			}
+			<div class="line"><span>Ngân hàng</span><span><b>@qr.BankName</b></span></div>
+			<div class="line"><span>Số tài khoản</span><span><b>@qr.AccountNo</b></span></div>
+			<div class="line"><span>Người nhận</span><span><b>@qr.AccountName</b></span></div>
+			<div class="line"><span>Số tiền</span><span><b>@Model.TotalAmount.ToString("N0") đ</b></span></div>
+			<div class="line"><span>Nội dung</span><span><b>@qr.Content</b></span></div>
+			<p class="muted" style="margin-top:10px"><small>Giữ nguyên số tiền và nội dung chuyển khoản để đối soát đúng đơn.</small></p>
+		</div>
+	</div>
+
+	<aside>
+		<div class="stub">
+			<h3>@st.Movie.Title</h3>
+			<div class="sub">@st.StartTime.ToString("HH:mm, dd/MM/yyyy")</div>
+			<div class="perf"></div>
+			@if (Model.OrderItems.Count > 0)
+			{
+				foreach (var o in Model.OrderItems)
+				{
+					<div class="line"><span>@o.Quantity × @o.FnbItem.Name</span><span>@((o.Quantity * o.UnitPrice).ToString("N0")) đ</span></div>
+				}
+			}
+			@if (Model.DiscountAmount > 0)
+			{
+				<div class="line"><span>Giảm giá</span><span class="off">-@Model.DiscountAmount.ToString("N0") đ</span></div>
+			}
+			<div class="line big"><span>Tổng cộng</span><span>@Model.TotalAmount.ToString("N0") đ</span></div>
+		</div>
+
+		@if (staffConfirm)
+		{
+			<form asp-controller="@(isPos ? "Pos" : "Booking")" asp-action="ConfirmTransfer" method="post">
+				<input type="hidden" name="bookingId" value="@Model.BookingId" />
+				<button type="submit" class="btn btn-primary btn-block" style="margin-top:16px;padding:14px">
+					<i class="fa fa-check"></i> Đã nhận được tiền
+				</button>
+			</form>
+		}
+		else if (submitted)
+		{
+			<div class="msg" style="margin-top:16px"><i class="fa fa-lock"></i> Vé đang được khóa cho đến khi nhân viên xác nhận. Cần hủy hoặc hoàn tiền, vui lòng liên hệ quầy.</div>
+		}
+		else
+		{
+			<form asp-controller="Booking" asp-action="SubmitTransfer" method="post">
+				<input type="hidden" name="bookingId" value="@Model.BookingId" />
+				<button type="submit" class="btn btn-primary btn-block" style="margin-top:16px;padding:14px">
+					<i class="fa fa-paper-plane"></i> Tôi đã chuyển khoản
+				</button>
+			</form>
+			<p class="muted" style="margin:10px 2px 0;font-size:13px"><i class="fa fa-info-circle"></i> Sau khi chuyển khoản, nhân viên hoặc quản lý sẽ xác nhận đã nhận tiền rồi vé mới được phát hành.</p>
+		}
+
+		@if (!(submitted && !staffConfirm))
+		{
+			<form asp-controller="@(isPos ? "Pos" : "Booking")" asp-action="@(isPos ? "CancelOrder" : "CancelPending")" method="post">
+				<input type="hidden" name="bookingId" value="@Model.BookingId" />
+				<button type="submit" class="btn btn-ghost btn-block" style="margin-top:10px">Hủy đơn và chọn lại</button>
+			</form>
+		}
+	</aside>
+</div>

@@ -1,0 +1,40 @@
+@model List<User>
+@{
+	ViewData["Title"] = "Người dùng";
+	var me = (int)ViewBag.Me;
+	var role = ViewBag.Role as string;
+}
+<section class="wrap sec">
+	<div class="page-head">
+		<h1>Người dùng và phân quyền</h1>
+		<div class="actions"><a asp-action="Create" class="btn btn-primary"><i class="fa fa-plus"></i> Thêm tài khoản</a></div>
+	</div>
+	<form method="get" class="filters">
+		<div class="field"><label for="q">Tìm theo tên, email, số điện thoại</label><input class="input" id="q" name="q" value="@ViewBag.Q" /></div>
+		<div class="field"><label for="role">Vai trò</label>
+			<select class="input" id="role" name="role">
+				<option value="">Tất cả</option>
+				@foreach (var r in AppRoles.All) { <option value="@r" selected="@(role == r)">@AppRoles.Label(r)</option> }
+			</select></div>
+		<button class="btn btn-ghost" type="submit">Lọc</button>
+	</form>
+	<div class="panel" style="overflow:auto">
+		<table class="tbl">
+			<thead><tr><th>Họ tên</th><th>Email</th><th>Điện thoại</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr></thead>
+			<tbody>
+			@foreach (var u in Model)
+			{
+				<tr class="@(u.IsActive ? "" : "dim")">
+					<td><b>@u.FullName</b>@(u.UserId == me ? " (bạn)" : "")</td>
+					<td>@u.Email</td>
+					<td>@u.Phone</td>
+					<td>@AppRoles.Label(u.Role.RoleName)</td>
+					<td><span class="badge @(u.IsActive ? "b-ok" : "b-bad")">@(u.IsActive ? "Hoạt động" : "Đã khóa")</span></td>
+					<td class="num"><a asp-action="Edit" asp-route-id="@u.UserId" class="btn btn-ghost btn-sm">Sửa</a></td>
+				</tr>
+			}
+			@if (Model.Count == 0) { <tr><td colspan="6" class="muted">Không có người dùng phù hợp.</td></tr> }
+			</tbody>
+		</table>
+	</div>
+</section>

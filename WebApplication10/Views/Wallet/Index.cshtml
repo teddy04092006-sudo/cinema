@@ -1,0 +1,69 @@
+@model WalletViewModel
+@{
+	ViewData["Title"] = "Ví AOV";
+}
+<section class="wrap sec">
+	<div class="page-head">
+		<div>
+			<h1>Ví AOV của tôi</h1>
+			<div class="muted">Tiền hoàn khi trả vé được cộng vào ví ngay khi quản lý duyệt. Bạn có thể dùng số dư để thanh toán đơn vé online.</div>
+		</div>
+		<div class="actions">
+			<a asp-controller="Home" asp-action="Index" class="btn btn-primary">Đặt vé</a>
+			<a asp-controller="Changes" asp-action="Mine" class="btn btn-ghost">Yêu cầu đổi/trả</a>
+		</div>
+	</div>
+
+	<div class="kpis">
+		<div class="kpi"><small>Số dư hiện tại</small><b>@Model.Balance.ToString("N0") đ</b></div>
+		<div class="kpi"><small>Tổng tiền đã được hoàn</small><b>@Model.TotalRefunded.ToString("N0") đ</b></div>
+		<div class="kpi"><small>Tổng đã dùng thanh toán</small><b>@Model.TotalSpent.ToString("N0") đ</b></div>
+	</div>
+
+	<h3>Lịch sử giao dịch</h3>
+	@if (Model.Items.Count == 0)
+	{
+		<div class="empty">
+			<h3>Chưa có giao dịch nào</h3>
+			<p>Khi yêu cầu trả vé của bạn được duyệt, tiền hoàn sẽ xuất hiện ở đây.</p>
+		</div>
+	}
+	else
+	{
+		<div class="panel" style="overflow:auto">
+			<table class="tbl">
+				<thead><tr><th>Thời gian</th><th>Mã giao dịch</th><th>Loại</th><th>Đơn</th><th class="num">Số tiền</th><th class="num">Số dư sau</th></tr></thead>
+				<tbody>
+				@foreach (var t in Model.Items)
+				{
+					<tr>
+						<td>@t.CreatedAt.ToString("HH:mm dd/MM/yyyy")</td>
+						<td class="mono">@t.Code</td>
+						<td>
+							<span class="badge @(t.Amount > 0 ? "b-ok" : "b-mid")">@WalletTypes.Label(t.Type)</span>
+							@if (!string.IsNullOrWhiteSpace(t.Note)) { <div class="muted" style="font-size:13px">@t.Note</div> }
+						</td>
+						<td>
+							@if (t.BookingId != null)
+							{
+								<a asp-controller="Booking" asp-action="Confirmation" asp-route-bookingId="@t.BookingId">#@t.BookingId</a>
+							}
+						</td>
+						<td class="num"><b style="color:@(t.Amount < 0 ? "var(--bad)" : "var(--ok, #17613b)")">@(t.Amount > 0 ? "+" : "")@t.Amount.ToString("N0") đ</b></td>
+						<td class="num">@t.BalanceAfter.ToString("N0") đ</td>
+					</tr>
+				}
+				</tbody>
+			</table>
+		</div>
+
+		@if (Model.TotalPages > 1)
+		{
+			<div class="actions" style="margin-top:14px;justify-content:center;align-items:center">
+				@if (Model.Page > 1) { <a class="btn btn-ghost btn-sm" asp-action="Index" asp-route-page="@(Model.Page - 1)">← Trước</a> }
+				<span class="muted">Trang @Model.Page / @Model.TotalPages</span>
+				@if (Model.Page < Model.TotalPages) { <a class="btn btn-ghost btn-sm" asp-action="Index" asp-route-page="@(Model.Page + 1)">Sau →</a> }
+			</div>
+		}
+	}
+</section>

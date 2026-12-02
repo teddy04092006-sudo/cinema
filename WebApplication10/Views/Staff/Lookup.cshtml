@@ -1,0 +1,38 @@
+@model Booking
+@{
+	ViewData["Title"] = "Tra cứu đơn và vé";
+	var q = ViewBag.Q as string;
+}
+<section class="wrap sec">
+	<div class="page-head"><h1>Tra cứu đơn và vé</h1></div>
+	<form method="get" class="filters">
+		<div class="field" style="min-width:320px"><label for="q">Mã đơn, mã vé hoặc nội dung chuyển khoản</label>
+			<input class="input mono" id="q" name="q" value="@q" placeholder="vd: 123 hoặc TK261104AB12CD34" /></div>
+		<button type="submit" class="btn btn-primary">Tra cứu</button>
+	</form>
+
+	@if (Model != null)
+	{
+		<div class="panel">
+			<h3>Đơn #@Model.BookingId · @Model.Showtime.Movie.Title</h3>
+			<div class="muted">@Model.Showtime.StartTime.ToString("HH:mm dd/MM/yyyy") · @(Model.Channel == Channels.Pos ? "Mua tại quầy" : Model.User.FullName) · <span class="badge @BookingStatuses.Badge(Model.BookingStatus)">@BookingStatuses.Label(Model.BookingStatus)</span></div>
+			<table class="tbl" style="margin-top:12px">
+				<thead><tr><th>Ghế</th><th>Mã vé</th><th>Trạng thái vé</th></tr></thead>
+				<tbody>
+				@foreach (var d in Model.BookingDetails.OrderBy(d => d.Seat.RowNumber).ThenBy(d => d.SeatId))
+				{
+					<tr><td>@d.Seat.SeatNumber</td><td class="mono">@d.Ticket?.TicketCode</td><td>@(d.Ticket == null ? "Chưa phát hành" : TicketStatuses.Label(d.Ticket.TicketStatus))</td></tr>
+				}
+				</tbody>
+			</table>
+			<div class="toolrow" style="margin-top:14px">
+				<a asp-controller="Booking" asp-action="Confirmation" asp-route-bookingId="@Model.BookingId" class="btn btn-ghost">Xem vé</a>
+				@if (Model.BookingStatus == BookingStatuses.Completed && User.IsStaffOnly())
+				{
+					<a asp-controller="Changes" asp-action="Create" asp-route-bookingId="@Model.BookingId" asp-route-type="Exchange" class="btn btn-ghost">Gửi yêu cầu đổi suất</a>
+					<a asp-controller="Changes" asp-action="Create" asp-route-bookingId="@Model.BookingId" asp-route-type="Refund" class="btn btn-ghost">Gửi yêu cầu trả vé</a>
+				}
+			</div>
+		</div>
+	}
+</section>

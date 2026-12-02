@@ -1,0 +1,28 @@
+@{
+	ViewData["Title"] = "Soát vé";
+}
+<section class="wrap sec">
+	<div class="page-head"><h1>Soát vé</h1></div>
+	<div class="panel formcard">
+		<p class="muted">Quét mã QR bằng máy quét (máy quét hoạt động như bàn phím) hoặc gõ mã vé rồi nhấn Enter. Trang này gọi API <span class="mono">POST /api/v1/tickets/verify</span>.</p>
+		<form id="scanform" data-api="@Url.Content("~/api/v1/tickets/verify")" autocomplete="off">
+			@Html.AntiForgeryToken()
+			<div class="scan-input">
+				<input class="input mono" id="code" name="code" placeholder="TK261104AB12CD34" maxlength="40" required />
+				<button type="submit" class="btn btn-primary">Soát vé</button>
+			</div>
+		</form>
+		<div id="scanout" class="scan-result" style="display:none"></div>
+		<h4 style="margin-bottom:6px">Lượt soát gần đây</h4>
+		<ul id="scanlog"></ul>
+	</div>
+</section>
+
+@section Scripts {
+	<script>
+		// Chỉ hiện khung kết quả khi đã có kết quả đầu tiên
+		new MutationObserver(function () { document.getElementById('scanout').style.display = ''; })
+			.observe(document.getElementById('scanout'), { childList: true });
+	</script>
+	<script src="~/js/scan.js" asp-append-version="true"></script>
+}

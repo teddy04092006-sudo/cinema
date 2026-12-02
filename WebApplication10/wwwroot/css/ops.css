@@ -1,0 +1,102 @@
+/* ===== Khu vận hành: POS, nhân viên, quản lý, quản trị ===== */
+.opsbar{background:var(--ink-2);border-bottom:1px solid var(--line)}
+.opsbar .wrap{display:flex;flex-wrap:wrap;gap:4px 6px;padding:8px 0;align-items:center}
+.opsbar .grp{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-right:14px}
+.opsbar .grp>small{color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-size:11px;margin-right:4px}
+.opsbar a{padding:5px 12px;border-radius:999px;font-size:13px;color:var(--text);border:1px solid transparent}
+.opsbar a:hover{border-color:var(--brass);color:var(--brass-2)}
+.opsbar a.on{background:var(--velvet);color:#fff}
+
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.page-head h1{margin:0;font-size:clamp(1.5rem,3vw,2rem)}
+.page-head .actions{display:flex;gap:10px;flex-wrap:wrap}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:18px}
+.filters .field{margin:0}
+.filters .field label{margin-bottom:4px}
+select.input,textarea.input{appearance:auto}
+textarea.input{min-height:90px;resize:vertical}
+select.input option{background:#fff;color:var(--text)}
+
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+.fgrid .full{grid-column:1/-1}
+.field .err{color:var(--bad);font-size:12.5px;margin-top:4px;display:block}
+.field .hint{color:var(--mute);font-size:12.5px;margin-top:4px;display:block}
+.check{display:flex;align-items:center;gap:10px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--velvet-2)}
+.formcard{max-width:860px}
+
+table.tbl{width:100%;border-collapse:collapse;font-size:14px}
+table.tbl th{color:var(--mute);font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.tbl td{padding:10px 12px;border-bottom:1px solid var(--ink-3);vertical-align:middle}
+table.tbl tr:hover td{background:rgba(0,0,0,.025)}
+table.tbl td.num,table.tbl th.num{text-align:right;font-variant-numeric:tabular-nums}
+table.tbl .rowact{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.btn-danger{border-color:#efb3b8;color:#a8141c;background:#fdeff0}
+.btn-danger:hover{background:var(--velvet);border-color:var(--velvet);color:#fff}
+.dim{opacity:.55}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+.kpi{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px}
+.kpi small{color:var(--mute);display:block}
+.kpi b{font:600 1.6rem var(--display);color:var(--brass-2)}
+.kpi.warn b{color:var(--velvet)}
+a.kpi:hover{border-color:var(--brass)}
+
+/* POS */
+.pos-movie{display:grid;grid-template-columns:90px 1fr;gap:18px;background:var(--ink-2);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.pos-movie h3{margin:0 0 8px;text-transform:uppercase}
+.fnb-group{margin-bottom:14px}
+.fnb-group h4{color:var(--brass-2);font-size:.95rem;margin:0 0 8px;text-transform:uppercase;letter-spacing:.05em}
+.fnb-row{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--ink-3)}
+.fnb-row b{display:block}
+.fnb-row small{color:var(--mute)}
+.fnb-row .price{font-variant-numeric:tabular-nums;color:var(--brass-2);min-width:84px;text-align:right}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--ink);cursor:pointer;font-size:18px;line-height:1}
+.stepper button:hover{border-color:var(--brass);color:var(--brass-2)}
+.stepper input.qty{width:46px;text-align:center;background:#fff;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 0}
+
+/* Soát vé */
+.scan-result{border-radius:var(--r);padding:20px 24px;margin:18px 0;border:2px solid var(--line);background:var(--ink-2)}
+.scan-result h3{margin:0 0 6px;font-size:1.6rem}
+.scan-result.ok{border-color:#a9d9bd;background:#e6f5ec}
+.scan-result.ok h3{color:#17613b}
+.scan-result.bad{border-color:#efb3b8;background:#fdeaec}
+.scan-result.bad h3{color:#a8141c}
+.scan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
+.scan-grid small{display:block;color:var(--mute)}
+#scanlog{list-style:none;margin:0;padding:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+#scanlog li{padding:4px 0;border-bottom:1px solid var(--ink-3)}
+#scanlog li.ok{color:#17613b}#scanlog li.bad{color:#a8141c}
+.scan-input{display:flex;gap:10px}
+.scan-input input{font-size:20px;padding:14px 16px;text-transform:uppercase}
+
+.reqcard{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin-bottom:14px}
+.reqcard header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.reqcard .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.reqcard .reason{background:var(--ink);border-left:3px solid var(--brass);padding:8px 12px;border-radius:6px;margin:8px 0}
+.reqcard form.review{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:end;margin-top:12px}
+
+.opt-list{display:grid;gap:8px;max-height:340px;overflow:auto;padding-right:4px}
+.opt{display:flex;gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--ink)}
+.opt:hover{border-color:var(--brass)}
+.opt:has(input:checked){border-color:var(--velvet-2);background:#fdeff0}
+.opt input{accent-color:var(--velvet-2)}
+
+.trailer{aspect-ratio:16/9;width:100%;max-width:760px;border:0;border-radius:var(--r);background:#000}
+.cast{color:var(--text);margin:0 0 6px}
+.cast b{color:var(--brass-2)}
+
+.seats .seat:disabled{cursor:not-allowed}
+.toolrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.steps-link{margin:14px 0}
+
+@media (max-width:860px){
+  .fgrid,.reqcard .cols{grid-template-columns:1fr}
+  .reqcard form.review{grid-template-columns:1fr}
+  .pos-movie{grid-template-columns:70px 1fr}
+  .fnb-row{grid-template-columns:1fr auto}
+  .fnb-row .price{display:none}
+}
+@media print{.opsbar,.no-print{display:none!important}}

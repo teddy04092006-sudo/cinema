@@ -1,0 +1,28 @@
+@model List<Shift>
+@{
+	ViewData["Title"] = "Các ca làm việc";
+}
+<section class="wrap sec">
+	<div class="page-head"><h1>Các ca làm việc</h1></div>
+	<div class="panel" style="overflow:auto">
+		<table class="tbl">
+			<thead><tr><th>Ca</th><th>Nhân viên</th><th>Mở</th><th>Đóng</th><th class="num">Đơn</th><th class="num">Tiền mặt</th><th class="num">Chuyển khoản</th><th class="num">Chênh lệch</th><th></th></tr></thead>
+			<tbody>
+			@foreach (var s in Model)
+			{
+				<tr>
+					<td>#@s.ShiftId</td>
+					<td>@s.Staff.FullName</td>
+					<td>@s.OpenedAt.ToString("dd/MM HH:mm")</td>
+					<td>@(s.ClosedAt?.ToString("dd/MM HH:mm") ?? "đang mở")</td>
+					<td class="num">@s.OrderCount</td>
+					<td class="num">@s.CashSales.ToString("N0")</td>
+					<td class="num">@s.TransferSales.ToString("N0")</td>
+					<td class="num">@(s.Difference == null ? "-" : s.Difference == 0 ? "Khớp" : s.Difference.Value.ToString("N0"))</td>
+					<td class="num"><a asp-controller="Staff" asp-action="ShiftDetail" asp-route-id="@s.ShiftId">Chi tiết</a></td>
+				</tr>
+			}
+			</tbody>
+		</table>
+	</div>
+</section>

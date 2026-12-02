@@ -1,0 +1,9 @@
+@model CheckoutViewModel
+@{
+	ViewData["Title"] = "Thanh toán";
+}
+<partial name="_CheckoutForm" model="Model" />
+
+@section Scripts {
+	<script src="~/js/checkout.js" asp-append-version="true"></script>
+}

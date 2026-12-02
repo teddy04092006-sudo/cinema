@@ -1,0 +1,52 @@
+@model Shift
+@{
+	ViewData["Title"] = "Biên bản ca #" + Model.ShiftId;
+	var orders = (List<Booking>)ViewBag.Orders;
+	var open = Model.Status == ShiftStatuses.Open;
+}
+<section class="wrap sec">
+	<div class="page-head">
+		<div>
+			<h1>Biên bản ca #@Model.ShiftId</h1>
+			<div class="muted">Nhân viên @Model.Staff.FullName · @Model.OpenedAt.ToString("HH:mm dd/MM/yyyy") @(open ? "· đang mở" : "đến " + Model.ClosedAt?.ToString("HH:mm dd/MM/yyyy"))</div>
+		</div>
+		<div class="actions no-print">
+			<button type="button" class="btn btn-brass" onclick="window.print()"><i class="fa fa-print"></i> In biên bản</button>
+		</div>
+	</div>
+
+	<div class="kpis">
+		<div class="kpi"><small>Tiền đầu ca</small><b>@Model.OpeningCash.ToString("N0")</b></div>
+		<div class="kpi"><small>Doanh thu tiền mặt</small><b>@Model.CashSales.ToString("N0")</b></div>
+		<div class="kpi"><small>Doanh thu chuyển khoản</small><b>@Model.TransferSales.ToString("N0")</b></div>
+		<div class="kpi"><small>Số đơn / số vé</small><b>@Model.OrderCount / @Model.TicketCount</b></div>
+		<div class="kpi"><small>Tiền mặt phải có</small><b>@Model.ExpectedCash.ToString("N0")</b></div>
+		<div class="kpi"><small>Tiền mặt đếm được</small><b>@(Model.CountedCash?.ToString("N0") ?? "-")</b></div>
+		<div class="kpi @(Model.Difference.HasValue && Model.Difference != 0 ? "warn" : "")"><small>Chênh lệch</small><b>@(Model.Difference == null ? "-" : Model.Difference == 0 ? "Khớp" : Model.Difference.Value.ToString("N0"))</b></div>
+	</div>
+	@if (!string.IsNullOrWhiteSpace(Model.Note))
+	{
+		<div class="panel"><b>Ghi chú:</b> @Model.Note</div>
+	}
+
+	<h3 style="margin-top:24px">Các đơn trong ca</h3>
+	<div class="panel" style="overflow:auto">
+		<table class="tbl">
+			<thead><tr><th>Mã đơn</th><th>Giờ</th><th>Phim</th><th class="num">Ghế</th><th>Thanh toán</th><th class="num">Tổng tiền</th></tr></thead>
+			<tbody>
+			@foreach (var o in orders)
+			{
+				<tr>
+					<td><a asp-controller="Pos" asp-action="Receipt" asp-route-bookingId="@o.BookingId">#@o.BookingId</a></td>
+					<td>@o.BookingDate.ToString("HH:mm")</td>
+					<td>@o.Showtime.Movie.Title</td>
+					<td class="num">@o.BookingDetails.Count</td>
+					<td>@o.Payment?.PaymentMethod</td>
+					<td class="num">@o.TotalAmount.ToString("N0") đ</td>
+				</tr>
+			}
+			@if (orders.Count == 0) { <tr><td colspan="6" class="muted">Chưa có đơn nào trong ca.</td></tr> }
+			</tbody>
+		</table>
+	</div>
+</section>

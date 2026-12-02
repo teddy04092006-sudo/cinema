@@ -1,0 +1,59 @@
+@model PosIndexViewModel
+@{
+	ViewData["Title"] = "Bán vé tại quầy";
+	var dates = Enumerable.Range(0, 4).Select(i => DateTime.Today.AddDays(i)).ToList();
+	var vi = new System.Globalization.CultureInfo("vi-VN");
+	var shift = Model.Shift!;
+}
+<section class="wrap sec">
+	<div class="page-head">
+		<div>
+			<h1>Bán vé tại quầy</h1>
+			<div class="muted">Ca #@shift.ShiftId mở lúc @shift.OpenedAt.ToString("HH:mm dd/MM"), tiền đầu ca @shift.OpeningCash.ToString("N0") đ</div>
+		</div>
+		<div class="actions">
+			<a asp-controller="Staff" asp-action="Pending" class="btn btn-ghost">Đơn chờ thanh toán</a>
+			<a asp-controller="Staff" asp-action="Shift" class="btn btn-ghost">Đóng ca</a>
+		</div>
+	</div>
+
+	<div class="datebar" role="tablist" aria-label="Chọn ngày chiếu">
+		@foreach (var d in dates)
+		{
+			<a asp-action="Index" asp-route-date="@d.ToString("yyyy-MM-dd")" class="date @(d.Date == Model.Date ? "on" : "")">
+				<small>@(d.Date == DateTime.Today ? "Hôm nay" : d.ToString("ddd", vi))</small>
+				<b>@d.ToString("dd/MM")</b>
+			</a>
+		}
+	</div>
+
+	@if (Model.Groups.Count == 0)
+	{
+		<div class="empty">
+			<h3>Không còn suất chiếu nào</h3>
+			<p>Chọn ngày khác trên thanh phía trên.</p>
+		</div>
+	}
+	@foreach (var g in Model.Groups)
+	{
+		<div class="pos-movie">
+			<partial name="_Poster" model="g.Movie" />
+			<div>
+				<h3>@g.Movie.Title <small class="muted">· @g.Movie.DurationMinutes phút</small></h3>
+				<div class="times">
+					@foreach (var s in g.Showtimes)
+					{
+						var left = Model.FreeSeats.GetValueOrDefault(s.ShowtimeId);
+						<a asp-action="Seats" asp-route-showtimeId="@s.ShowtimeId" class="time @(left == 0 ? "off" : "")">
+							<b>@s.StartTime.ToString("HH:mm")</b>
+							<small>@s.Room.Cinema.CinemaName</small>
+							<small>@s.Room.RoomName, @s.Room.RoomType</small>
+							<small>@s.Price.ToString("N0") đ</small>
+							<small class="@(left <= 10 ? "low" : "")">@(left == 0 ? "Hết ghế" : "Còn " + left + " ghế")</small>
+						</a>
+					}
+				</div>
+			</div>
+		</div>
+	}
+</section>

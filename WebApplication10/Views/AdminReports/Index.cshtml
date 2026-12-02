@@ -1,0 +1,89 @@
+@model WebApplication10.Services.SalesReport
+@using WebApplication10.Services
+@{
+	ViewData["Title"] = "Báo cáo doanh thu";
+	var maxDay = Math.Max(1m, Model.ByDay.Count == 0 ? 1m : Model.ByDay.Max(d => d.Amount));
+	string dFrom = Model.From.ToString("yyyy-MM-dd"), dTo = Model.To.ToString("yyyy-MM-dd");
+
+	// Bảng nhóm dùng chung cho nhiều khối báo cáo
+	void Block(string title, string countLabel, List<ReportRow> rows, bool showRefund = false)
+	{
+		<div class="panel">
+			<h3>@title</h3>
+			@if (rows.Count == 0)
+			{
+				<p class="muted">Chưa có dữ liệu.</p>
+			}
+			else
+			{
+				<table class="tbl">
+					@if (showRefund)
+					{
+						<thead><tr><th></th><th class="num">@countLabel</th><th class="num">Gộp</th><th class="num">Hoàn</th><th class="num">Thuần</th></tr></thead>
+					}
+					else
+					{
+						<thead><tr><th></th><th class="num">@countLabel</th><th class="num">Doanh thu</th></tr></thead>
+					}
+					<tbody>
+					@foreach (var r in rows)
+					{
+						if (showRefund)
+						{
+							<tr><td>@r.Label</td><td class="num">@r.Count</td><td class="num">@r.Amount.ToString("N0") đ</td><td class="num">@(r.Refund > 0 ? "-" + r.Refund.ToString("N0") + " đ" : "0 đ")</td><td class="num"><b>@r.Net.ToString("N0") đ</b></td></tr>
+						}
+						else
+						{
+							<tr><td>@r.Label</td><td class="num">@r.Count</td><td class="num">@r.Amount.ToString("N0") đ</td></tr>
+						}
+					}
+					</tbody>
+				</table>
+			}
+		</div>
+	}
+}
+<section class="wrap sec">
+	<div class="page-head">
+		<div><h1>Báo cáo doanh thu</h1><div class="muted">Tính từ sổ doanh thu theo ngày giao dịch: bán vé ghi lúc đơn được thanh toán, hoàn tiền ghi lúc quản lý duyệt hoàn. Doanh thu thuần = gộp − hoàn.</div></div>
+		<div class="actions">
+			<a asp-action="Ledger" asp-route-from="@dFrom" asp-route-to="@dTo" class="btn btn-primary"><i class="fa fa-book"></i> Sổ doanh thu</a>
+			<a asp-action="ExportLedger" asp-route-from="@dFrom" asp-route-to="@dTo" class="btn btn-brass"><i class="fa fa-download"></i> Xuất sổ CSV</a>
+			<a asp-action="Export" asp-route-from="@dFrom" asp-route-to="@dTo" class="btn btn-brass"><i class="fa fa-download"></i> Xuất đơn CSV</a>
+		</div>
+	</div>
+
+	<form method="get" class="filters">
+		<div class="field"><label for="from">Từ ngày</label><input class="input" type="date" id="from" name="from" value="@dFrom" /></div>
+		<div class="field"><label for="to">Đến ngày</label><input class="input" type="date" id="to" name="to" value="@dTo" /></div>
+		<button class="btn btn-primary" type="submit">Xem báo cáo</button>
+	</form>
+
+	<div class="kpis">
+		<div class="kpi"><small>Doanh thu gộp (tổng bán)</small><b>@Model.Revenue.ToString("N0")</b></div>
+		<div class="kpi @(Model.RefundCount > 0 ? "warn" : "")"><small>Hoàn tiền (@Model.RefundCount lần)</small><b>-@Model.RefundTotal.ToString("N0")</b></div>
+		<div class="kpi"><small>Doanh thu thuần</small><b>@Model.NetRevenue.ToString("N0")</b></div>
+		<div class="kpi"><small>Tiền vé (gộp)</small><b>@Model.TicketRevenue.ToString("N0")</b></div>
+		<div class="kpi"><small>Bắp nước (gộp)</small><b>@Model.FnbRevenue.ToString("N0")</b></div>
+		<div class="kpi"><small>Giảm giá đã cấp</small><b>@Model.Discount.ToString("N0")</b></div>
+		<div class="kpi"><small>Số đơn bán / số vé</small><b>@Model.Orders / @Model.Tickets</b></div>
+	</div>
+
+	<div class="panel">
+		<h3>Doanh thu theo ngày giao dịch <small class="muted">(thanh = doanh thu gộp)</small></h3>
+		@foreach (var d in Model.ByDay)
+		{
+			<div class="hbar"><span>@d.Label</span><div><i style="width:@Math.Max(0, (int)(d.Amount / maxDay * 100))%"></i></div><span>@d.Amount.ToString("N0") @(d.Refund > 0 ? " − " + d.Refund.ToString("N0") + " = " + d.Net.ToString("N0") : "") (@d.Count đơn)</span></div>
+		}
+	</div>
+
+	<div class="two">
+		@{ Block("Theo kênh bán", "Đơn", Model.ByChannel, true); }
+		@{ Block("Theo phương thức thanh toán", "Đơn", Model.ByMethod, true); }
+	</div>
+	<div class="two">
+		@{ Block("Top phim theo doanh thu vé (gộp)", "Vé", Model.ByMovie); }
+		@{ Block("Top món bắp nước (gộp)", "Phần", Model.TopFnb); }
+	</div>
+	@{ Block("Doanh thu theo nhân viên quầy (đơn POS)", "Đơn", Model.ByStaff, true); }
+</section>

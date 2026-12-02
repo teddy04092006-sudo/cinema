@@ -1,0 +1,20 @@
+@model CinemaForm
+@{
+	var isNew = Model.CinemaId == 0;
+	ViewData["Title"] = isNew ? "Thêm rạp" : "Sửa rạp";
+}
+<section class="wrap sec">
+	<div class="page-head"><h1>@ViewData["Title"]</h1></div>
+	<div class="panel formcard">
+		<form method="post" asp-action="@(isNew ? "Create" : "EditCinema")" asp-route-id="@(isNew ? null : Model.CinemaId.ToString())">
+			<div asp-validation-summary="ModelOnly" class="msg bad"></div>
+			<div class="fgrid">
+				<div class="field"><label asp-for="CinemaName">Tên rạp</label><input class="input" asp-for="CinemaName" /><span class="err" asp-validation-for="CinemaName"></span></div>
+				<div class="field"><label asp-for="Phone">Số điện thoại</label><input class="input" asp-for="Phone" /><span class="err" asp-validation-for="Phone"></span></div>
+				<div class="field full"><label asp-for="Address">Địa chỉ</label><input class="input" asp-for="Address" /><span class="err" asp-validation-for="Address"></span></div>
+			</div>
+			<button type="submit" class="btn btn-primary">Lưu</button>
+			<a asp-action="Index" class="btn btn-ghost">Hủy</a>
+		</form>
+	</div>
+</section>

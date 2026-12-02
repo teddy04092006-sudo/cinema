@@ -1,0 +1,83 @@
+@model SeatPickerViewModel
+@{
+	var st = Model.Showtime;
+	var rows = Model.Seats.GroupBy(s => s.RowNumber).OrderBy(g => g.Key);
+}
+
+<section class="wrap" id="seatapp"
+		 data-api="@Url.Content("~/api/v1/showtimes/" + st.ShowtimeId + "/seats")"
+		 data-max="@Pricing.MaxSeats"
+		 data-seconds="@(Model.SecondsLeft?.ToString() ?? "")">
+	@Html.AntiForgeryToken()
+
+	<div class="steps" aria-label="Các bước đặt vé">
+		<span class="now"><b>1</b> Chọn ghế</span><i class="sep"></i>
+		<span><b>2</b> Thanh toán</span><i class="sep"></i>
+		<span><b>3</b> Nhận vé</span>
+	</div>
+
+	<div class="summary">
+		<span>Phim <b>@st.Movie.Title</b></span>
+		<span>Rạp <b>@st.Room.Cinema.CinemaName</b></span>
+		<span>Phòng <b>@st.Room.RoomName (@st.Room.RoomType)</b></span>
+		<span>Suất <b>@st.StartTime.ToString("HH:mm, dd/MM/yyyy")</b></span>
+	</div>
+
+	<div class="stage">
+		<div class="screen"></div>
+		<div class="screen-label">MÀN HÌNH</div>
+
+		<div class="seatscroll">
+			<div class="seats" role="group" aria-label="Sơ đồ ghế">
+				@foreach (var row in rows)
+				{
+					var idx = 0;
+					<div class="srow">
+						<span class="lbl">@row.Key</span>
+						@foreach (var seat in row)
+						{
+							idx++;
+							var isTaken = Model.Booked.Contains(seat.SeatId);
+							var isHeld = !isTaken && Model.Held.Contains(seat.SeatId);
+							var isMine = !isTaken && !isHeld && Model.Mine.Contains(seat.SeatId);
+							var price = Pricing.SeatPrice(st.Price, seat.SeatType);
+							<button type="button"
+									class="seat @seat.SeatType @(idx == 5 ? "gap" : "") @(isTaken ? "taken" : "") @(isHeld ? "held" : "") @(isMine ? "sel" : "")"
+									data-id="@seat.SeatId" data-name="@seat.SeatNumber" data-price="@((long)price)"
+									aria-pressed="@(isMine ? "true" : "false")"
+									aria-label="Ghế @seat.SeatNumber, @seat.SeatType, @price.ToString("N0") đ"
+									@((isTaken || isHeld) ? "disabled" : "")>@seat.SeatNumber</button>
+						}
+						<span class="lbl">@row.Key</span>
+					</div>
+				}
+			</div>
+		</div>
+
+		<div class="legend">
+			<span><button class="seat" tabindex="-1" aria-hidden="true"></button> Thường @st.Price.ToString("N0") đ</span>
+			<span><button class="seat VIP" tabindex="-1" aria-hidden="true"></button> VIP +@Pricing.VipSurcharge.ToString("N0") đ</span>
+			<span><button class="seat Couple" tabindex="-1" aria-hidden="true" style="width:30px"></button> Ghế đôi +@Pricing.CoupleSurcharge.ToString("N0") đ</span>
+			<span><button class="seat sel" tabindex="-1" aria-hidden="true"></button> Bạn chọn</span>
+			<span><button class="seat held" tabindex="-1" aria-hidden="true"></button> Đang được giữ</span>
+			<span><button class="seat taken" tabindex="-1" aria-hidden="true"></button> Đã đặt</span>
+		</div>
+	</div>
+
+	<div class="dock" id="dock">
+		<div>
+			<div class="timer hide" id="timer" role="timer" style="margin-bottom:8px">
+				<i class="fa fa-hourglass-half"></i>
+				<span>Ghế của bạn được giữ trong</span> <b id="clock">--:--</b>
+			</div>
+			<div class="picked" id="picked"><span class="muted">Chưa chọn ghế nào. Tối đa @Pricing.MaxSeats ghế mỗi lần.</span></div>
+			<div class="muted" style="font-size:13px;margin-top:4px">Bấm vào ghế là ghế được giữ ngay trong @Pricing.HoldMinutes phút. Hết giờ ghế tự nhả cho người khác.</div>
+		</div>
+		<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+			<button type="button" class="btn btn-ghost btn-sm hide" id="clear">Bỏ chọn tất cả</button>
+			<div class="total" id="total" aria-live="polite">0 đ</div>
+			<a href="@Model.NextUrl" id="go" class="btn btn-primary is-disabled" aria-disabled="true">@Model.NextLabel</a>
+		</div>
+	</div>
+	<p class="steps-link"><a href="@Model.BackUrl" class="muted"><i class="fa fa-angle-left"></i> Quay lại</a></p>
+</section>

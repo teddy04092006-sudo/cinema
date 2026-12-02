@@ -1,0 +1,83 @@
+@model Shift
+@{
+	ViewData["Title"] = "Ca làm việc";
+	var totals = ViewBag.Totals as WebApplication10.Services.ShiftTotals ?? new WebApplication10.Services.ShiftTotals();
+	var history = (List<Shift>)ViewBag.History;
+}
+<section class="wrap sec">
+	<div class="page-head"><h1>Ca làm việc</h1></div>
+
+	@if (Model == null)
+	{
+		<div class="panel formcard">
+			<h3>Mở ca mới</h3>
+			<p class="muted">Bạn cần mở ca trước khi bán vé tại quầy. Hãy đếm tiền mặt trong két và nhập vào bên dưới.</p>
+			<form asp-action="OpenShift" method="post">
+				<div class="field">
+					<label for="openingCash">Tiền mặt đầu ca (đ)</label>
+					<input class="input" id="openingCash" name="openingCash" type="number" min="0" step="1000" value="0" required />
+				</div>
+				<button type="submit" class="btn btn-primary">Mở ca</button>
+			</form>
+		</div>
+	}
+	else
+	{
+		<div class="kpis">
+			<div class="kpi"><small>Mở lúc</small><b>@Model.OpenedAt.ToString("HH:mm")</b></div>
+			<div class="kpi"><small>Tiền đầu ca</small><b>@Model.OpeningCash.ToString("N0")</b></div>
+			<div class="kpi"><small>Doanh thu tiền mặt</small><b>@totals.Cash.ToString("N0")</b></div>
+			<div class="kpi"><small>Doanh thu chuyển khoản</small><b>@totals.Transfer.ToString("N0")</b></div>
+			<div class="kpi"><small>Số đơn / số vé</small><b>@totals.Orders / @totals.Tickets</b></div>
+			<div class="kpi @(totals.PendingOrders > 0 ? "warn" : "")"><small>Đơn QR đang chờ</small><b>@totals.PendingOrders</b></div>
+		</div>
+
+		<div class="panel formcard">
+			<h3>Đóng ca</h3>
+			<p class="muted">Tiền mặt lẽ ra có trong két: <b>@((Model.OpeningCash + totals.Cash).ToString("N0")) đ</b> (tiền đầu ca + doanh thu tiền mặt). Hãy đếm thực tế và nhập số tiền đếm được.</p>
+			@if (totals.PendingOrders > 0)
+			{
+				<div class="msg bad">Còn @totals.PendingOrders đơn QR chờ thanh toán. Hãy <a asp-action="Pending">xác nhận hoặc hủy</a> trước khi đóng ca.</div>
+			}
+			<form asp-action="CloseShift" method="post" onsubmit="return confirm('Đóng ca và chốt số liệu? Không thể mở lại ca đã đóng.');">
+				<input type="hidden" name="shiftId" value="@Model.ShiftId" />
+				<div class="fgrid">
+					<div class="field">
+						<label for="countedCash">Tiền mặt đếm được (đ)</label>
+						<input class="input" id="countedCash" name="countedCash" type="number" min="0" step="1000" required />
+					</div>
+					<div class="field">
+						<label for="note">Ghi chú (nếu có chênh lệch)</label>
+						<input class="input" id="note" name="note" maxlength="500" />
+					</div>
+				</div>
+				<button type="submit" class="btn btn-primary" @(totals.PendingOrders > 0 ? "disabled" : "")>Đóng ca</button>
+				<a asp-controller="Pos" asp-action="Index" class="btn btn-ghost">Quay lại bán vé</a>
+			</form>
+		</div>
+	}
+
+	@if (history.Count > 0)
+	{
+		<h3 style="margin-top:30px">Các ca gần đây của bạn</h3>
+		<div class="panel" style="overflow:auto">
+			<table class="tbl">
+				<thead><tr><th>Mở</th><th>Đóng</th><th class="num">Đơn</th><th class="num">Tiền mặt</th><th class="num">Chuyển khoản</th><th class="num">Chênh lệch</th><th></th></tr></thead>
+				<tbody>
+				@foreach (var h in history)
+				{
+					<tr>
+						<td>@h.OpenedAt.ToString("dd/MM HH:mm")</td>
+						<td>@h.ClosedAt?.ToString("dd/MM HH:mm")</td>
+						<td class="num">@h.OrderCount</td>
+						<td class="num">@h.CashSales.ToString("N0")</td>
+						<td class="num">@h.TransferSales.ToString("N0")</td>
+						<td class="num">@(h.Difference == 0 ? "Khớp" : h.Difference?.ToString("N0"))</td>
+						<td class="num"><a asp-action="ShiftDetail" asp-route-id="@h.ShiftId">Chi tiết</a></td>
+					</tr>
+				}
+				</tbody>
+			</table>
+		</div>
+	}
+</section>

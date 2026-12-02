@@ -1,0 +1,53 @@
+@model List<Showtime>
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+	ViewData["Title"] = "Quản lý suất chiếu";
+	var day = (DateTime)ViewBag.Date;
+	var sold = (Dictionary<int, int>)ViewBag.Sold;
+	var movies = (List<SelectListItem>)ViewBag.Movies;
+	var movieId = (int?)ViewBag.MovieId;
+}
+<section class="wrap sec">
+	<div class="page-head">
+		<h1>Quản lý suất chiếu</h1>
+		<div class="actions"><a asp-action="Create" asp-route-date="@day.ToString("yyyy-MM-dd")" class="btn btn-primary"><i class="fa fa-plus"></i> Thêm suất chiếu</a></div>
+	</div>
+	<form method="get" class="filters">
+		<div class="field"><label for="date">Ngày</label><input class="input" type="date" id="date" name="date" value="@day.ToString("yyyy-MM-dd")" /></div>
+		<div class="field">
+			<label for="movieId">Phim</label>
+			<select class="input" id="movieId" name="movieId">
+				<option value="">Tất cả phim</option>
+				@foreach (var m in movies) { <option value="@m.Value" selected="@(m.Value == movieId?.ToString())">@m.Text</option> }
+			</select>
+		</div>
+		<button class="btn btn-ghost" type="submit">Xem</button>
+	</form>
+	<div class="panel" style="overflow:auto">
+		<table class="tbl">
+			<thead><tr><th>Giờ</th><th>Phim</th><th>Rạp, phòng</th><th class="num">Giá cơ bản</th><th class="num">Đã đặt</th><th></th></tr></thead>
+			<tbody>
+			@foreach (var s in Model)
+			{
+				var n = sold.GetValueOrDefault(s.ShowtimeId);
+				<tr>
+					<td>@s.StartTime.ToString("HH:mm") - @s.EndTime.ToString("HH:mm")</td>
+					<td><b>@s.Movie.Title</b></td>
+					<td>@s.Room.Cinema.CinemaName, @s.Room.RoomName (@s.Room.RoomType)</td>
+					<td class="num">@s.Price.ToString("N0") đ</td>
+					<td class="num">@n / @s.Room.Capacity</td>
+					<td>
+						<div class="rowact">
+							<a asp-action="Edit" asp-route-id="@s.ShowtimeId" class="btn btn-ghost btn-sm">Sửa</a>
+							<form asp-action="Delete" asp-route-id="@s.ShowtimeId" method="post" class="inline" onsubmit="return confirm('Xóa suất chiếu này?');">
+								<button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+							</form>
+						</div>
+					</td>
+				</tr>
+			}
+			@if (Model.Count == 0) { <tr><td colspan="6" class="muted">Không có suất chiếu nào trong ngày này.</td></tr> }
+			</tbody>
+		</table>
+	</div>
+</section>

@@ -1,0 +1,71 @@
+@model List<Booking>
+@{
+	ViewData["Title"] = "Đơn chờ thanh toán";
+	var submittedCount = Model.Count(b => b.Payment?.PaymentStatus == PaymentStatuses.Submitted);
+}
+<section class="wrap sec" id="pendingpage" data-count-url="@Url.Action("PendingCount", "Staff")"
+		 data-total="@Model.Count" data-submitted="@submittedCount">
+	<div class="page-head">
+		<div>
+			<h1>Đơn chờ thanh toán</h1>
+			<div class="muted">Đối chiếu sao kê ngân hàng theo số tiền và nội dung chuyển khoản rồi bấm <b>Đã nhận tiền</b> để phát hành vé. Khách <b>không thể tự nhận vé</b>. Trang tự cập nhật khi có đơn mới.</div>
+		</div>
+		<a asp-action="Pending" class="btn btn-ghost"><i class="fa fa-refresh"></i> Làm mới</a>
+	</div>
+
+	<div class="kpis" style="max-width:560px">
+		<div class="kpi @(submittedCount > 0 ? "warn" : "")"><small>Khách đã báo chuyển khoản</small><b>@submittedCount</b></div>
+		<div class="kpi"><small>Tổng đơn đang chờ</small><b>@Model.Count</b></div>
+	</div>
+
+	<div class="panel" style="overflow:auto">
+		<table class="tbl">
+			<thead><tr><th>Mã đơn</th><th>Trạng thái</th><th>Nội dung CK</th><th>Kênh</th><th>Khách</th><th>Phim</th><th class="num">Ghế</th><th class="num">Số tiền</th><th>Giữ ghế đến</th><th></th></tr></thead>
+			<tbody>
+			@foreach (var b in Model)
+			{
+				var left = Math.Max(0, (int)(b.ExpiresAt!.Value - DateTime.Now).TotalSeconds);
+				var isSubmitted = b.Payment?.PaymentStatus == PaymentStatuses.Submitted;
+				<tr class="@(isSubmitted ? "needs-action" : "")">
+					<td>#@b.BookingId</td>
+					<td>
+						@if (isSubmitted) { <span class="badge b-mid pulse-badge"><i class="fa fa-bell"></i> Khách báo đã chuyển</span> }
+						else { <span class="badge b-bad" style="background:#eee;color:#555">Chưa chuyển khoản</span> }
+					</td>
+					<td class="mono">@b.Payment?.TransactionCode</td>
+					<td>@b.Channel</td>
+					<td>@(b.Channel == Channels.Pos ? "Tại quầy" : b.User.FullName)</td>
+					<td>@b.Showtime.Movie.Title</td>
+					<td class="num">@b.BookingDetails.Count</td>
+					<td class="num"><b>@b.TotalAmount.ToString("N0") đ</b></td>
+					<td><span class="cd" data-left="@left">@(left / 60):@((left % 60).ToString("00"))</span></td>
+					<td class="num">
+						<div class="rowact">
+							<form asp-action="ConfirmPending" method="post" class="inline" onsubmit="return confirm('Xác nhận đã nhận đủ @(b.TotalAmount.ToString("N0")) đ cho đơn #@(b.BookingId)? Vé sẽ được phát hành ngay.');">
+								<input type="hidden" name="bookingId" value="@b.BookingId" />
+								<button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-check"></i> Đã nhận tiền</button>
+							</form>
+							@if (isSubmitted)
+							{
+								<form asp-action="RejectPending" method="post" class="inline" onsubmit="return confirm('Báo khách đơn #@(b.BookingId) chưa nhận được tiền? Khách sẽ phải chuyển lại.');">
+									<input type="hidden" name="bookingId" value="@b.BookingId" />
+									<button type="submit" class="btn btn-ghost btn-sm">Chưa thấy tiền</button>
+								</form>
+							}
+							<form asp-action="CancelPending" method="post" class="inline" onsubmit="return confirm('Hủy đơn #@(b.BookingId) và nhả ghế?');">
+								<input type="hidden" name="bookingId" value="@b.BookingId" />
+								<button type="submit" class="btn btn-danger btn-sm">Hủy</button>
+							</form>
+						</div>
+					</td>
+				</tr>
+			}
+			@if (Model.Count == 0) { <tr><td colspan="10" class="muted">Không có đơn nào đang chờ thanh toán.</td></tr> }
+			</tbody>
+		</table>
+	</div>
+</section>
+
+@section Scripts {
+	<script src="~/js/pending.js" asp-append-version="true"></script>
+}

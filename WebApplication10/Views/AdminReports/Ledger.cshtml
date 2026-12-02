@@ -1,0 +1,77 @@
+@model WebApplication10.Services.LedgerPage
+@using WebApplication10.Services
+@{
+	ViewData["Title"] = "Sổ doanh thu";
+	string dFrom = Model.From.ToString("yyyy-MM-dd"), dTo = Model.To.ToString("yyyy-MM-dd");
+}
+<section class="wrap sec">
+	<div class="page-head">
+		<div>
+			<h1>Sổ doanh thu</h1>
+			<div class="muted">Mỗi lần bán vé ghi một dòng số dương (lúc đơn được thanh toán), mỗi lần hoàn tiền ghi một dòng số âm (lúc quản lý duyệt hoàn).</div>
+		</div>
+		<div class="actions">
+			<a asp-action="Index" asp-route-from="@dFrom" asp-route-to="@dTo" class="btn btn-ghost">Báo cáo tổng hợp</a>
+			<a asp-action="ExportLedger" asp-route-from="@dFrom" asp-route-to="@dTo" class="btn btn-brass"><i class="fa fa-download"></i> Xuất CSV</a>
+		</div>
+	</div>
+
+	<form method="get" class="filters">
+		<div class="field"><label for="from">Từ ngày</label><input class="input" type="date" id="from" name="from" value="@dFrom" /></div>
+		<div class="field"><label for="to">Đến ngày</label><input class="input" type="date" id="to" name="to" value="@dTo" /></div>
+		<div class="field">
+			<label for="type">Loại</label>
+			<select class="input" id="type" name="type">
+				<option value="" selected="@(Model.Type == null)">Tất cả</option>
+				<option value="@RevenueTypes.Sale" selected="@(Model.Type == RevenueTypes.Sale)">Bán vé</option>
+				<option value="@RevenueTypes.Refund" selected="@(Model.Type == RevenueTypes.Refund)">Hoàn tiền</option>
+			</select>
+		</div>
+		<button class="btn btn-primary" type="submit">Xem sổ</button>
+	</form>
+
+	<div class="kpis">
+		<div class="kpi"><small>Doanh thu gộp (@Model.SaleCount lần bán)</small><b>@Model.Gross.ToString("N0")</b></div>
+		<div class="kpi @(Model.RefundCount > 0 ? "warn" : "")"><small>Hoàn tiền (@Model.RefundCount lần)</small><b>-@Model.Refund.ToString("N0")</b></div>
+		<div class="kpi"><small>Doanh thu thuần</small><b>@Model.Net.ToString("N0")</b></div>
+	</div>
+
+	<div class="panel" style="overflow:auto">
+		@if (Model.Rows.Count == 0)
+		{
+			<p class="muted">Chưa có giao dịch nào trong khoảng ngày này.</p>
+		}
+		else
+		{
+			<table class="tbl">
+				<thead>
+					<tr><th>Thời điểm</th><th>Loại</th><th>Đơn</th><th>Khách</th><th>Kênh</th><th>Phương thức</th><th>Ca</th><th>Người thực hiện</th><th class="num">Số tiền</th></tr>
+				</thead>
+				<tbody>
+				@foreach (var r in Model.Rows)
+				{
+					<tr>
+						<td>@r.CreatedAt.ToString("HH:mm dd/MM/yyyy")</td>
+						<td><span class="badge @(r.Type == RevenueTypes.Sale ? "b-ok" : "b-bad")">@RevenueTypes.Label(r.Type)</span></td>
+						<td><a asp-controller="Booking" asp-action="Confirmation" asp-route-bookingId="@r.BookingId">#@r.BookingId</a></td>
+						<td>@r.Customer</td>
+						<td>@r.Channel</td>
+						<td>@r.PaymentMethod</td>
+						<td>@(r.ShiftId?.ToString() ?? "-")</td>
+						<td>@r.CreatedBy</td>
+						<td class="num"><b style="color:@(r.Amount < 0 ? "var(--bad)" : "inherit")">@(r.Amount > 0 ? "+" : "")@r.Amount.ToString("N0") đ</b></td>
+					</tr>
+					@if (!string.IsNullOrWhiteSpace(r.Note))
+					{
+						<tr><td></td><td colspan="8" class="muted" style="font-size:13px">@r.Note</td></tr>
+					}
+				}
+				</tbody>
+			</table>
+			@if (Model.Truncated)
+			{
+				<p class="muted" style="margin-top:10px">Chỉ hiển thị @ReportService.LedgerPageLimit dòng mới nhất. Dùng "Xuất CSV" để lấy toàn bộ.</p>
+			}
+		}
+	</div>
+</section>

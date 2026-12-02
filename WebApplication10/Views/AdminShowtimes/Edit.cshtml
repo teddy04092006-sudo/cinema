@@ -1,0 +1,35 @@
+@model ShowtimeForm
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+	var isNew = Model.ShowtimeId == 0;
+	var hasBookings = ViewBag.HasBookings is true;
+	ViewData["Title"] = isNew ? "Thêm suất chiếu" : "Sửa suất chiếu";
+}
+<section class="wrap sec">
+	<div class="page-head"><h1>@ViewData["Title"]</h1></div>
+	<div class="panel formcard">
+		@if (hasBookings)
+		{
+			<div class="msg bad">Suất này đã có người đặt vé nên chỉ sửa được giá vé cơ bản.</div>
+		}
+		<form method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.ShowtimeId.ToString())">
+			<div asp-validation-summary="ModelOnly" class="msg bad"></div>
+			<div class="fgrid">
+				<div class="field full"><label asp-for="MovieId">Phim</label>
+					<select class="input" asp-for="MovieId" asp-items="@((List<SelectListItem>)ViewBag.Movies)"><option value="0">-- Chọn phim --</option></select>
+					<span class="err" asp-validation-for="MovieId"></span></div>
+				<div class="field full"><label asp-for="RoomId">Phòng chiếu</label>
+					<select class="input" asp-for="RoomId" asp-items="@((List<SelectListItem>)ViewBag.Rooms)"><option value="0">-- Chọn phòng --</option></select>
+					<span class="err" asp-validation-for="RoomId"></span></div>
+				<div class="field"><label asp-for="StartTime">Giờ bắt đầu</label>
+					<input class="input" type="datetime-local" asp-for="StartTime" value="@Model.StartTime?.ToString("yyyy-MM-ddTHH:mm")" />
+					<span class="err" asp-validation-for="StartTime"></span>
+					<span class="hint">Giờ kết thúc tự tính = thời lượng phim + @Pricing.CleaningMinutes phút dọn phòng.</span></div>
+				<div class="field"><label asp-for="Price">Giá vé cơ bản (đ)</label><input class="input" type="number" step="1000" asp-for="Price" /><span class="err" asp-validation-for="Price"></span>
+					<span class="hint">Ghế VIP +@Pricing.VipSurcharge.ToString("N0") đ, ghế đôi +@Pricing.CoupleSurcharge.ToString("N0") đ.</span></div>
+			</div>
+			<button type="submit" class="btn btn-primary">Lưu</button>
+			<a asp-action="Index" class="btn btn-ghost">Hủy</a>
+		</form>
+	</div>
+</section>

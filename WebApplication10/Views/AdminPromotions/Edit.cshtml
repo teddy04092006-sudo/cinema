@@ -1,0 +1,29 @@
+@model PromotionForm
+@{
+	var isNew = Model.PromotionId == 0;
+	ViewData["Title"] = isNew ? "Thêm mã khuyến mãi" : "Sửa mã khuyến mãi";
+}
+<section class="wrap sec">
+	<div class="page-head"><h1>@ViewData["Title"]</h1></div>
+	<div class="panel formcard">
+		<form method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.PromotionId.ToString())">
+			<div asp-validation-summary="ModelOnly" class="msg bad"></div>
+			<div class="fgrid">
+				<div class="field"><label asp-for="PromotionCode">Mã</label><input class="input mono" asp-for="PromotionCode" /><span class="err" asp-validation-for="PromotionCode"></span></div>
+				<div class="field"><label asp-for="Quantity">Số lượt dùng còn lại</label><input class="input" type="number" asp-for="Quantity" /><span class="err" asp-validation-for="Quantity"></span></div>
+				<div class="field"><label asp-for="DiscountType">Loại giảm</label>
+					<select class="input" asp-for="DiscountType"><option value="Percentage">Theo phần trăm (%)</option><option value="Fixed">Số tiền cố định (đ)</option></select>
+					<span class="err" asp-validation-for="DiscountType"></span></div>
+				<div class="field"><label asp-for="DiscountValue">Giá trị giảm</label><input class="input" type="number" step="1" asp-for="DiscountValue" /><span class="err" asp-validation-for="DiscountValue"></span></div>
+				<div class="field"><label asp-for="StartDate">Từ ngày</label><input class="input" type="date" asp-for="StartDate" value="@Model.StartDate?.ToString("yyyy-MM-dd")" /><span class="err" asp-validation-for="StartDate"></span></div>
+				<div class="field"><label asp-for="EndDate">Đến ngày</label><input class="input" type="date" asp-for="EndDate" value="@Model.EndDate?.ToString("yyyy-MM-dd")" /><span class="err" asp-validation-for="EndDate"></span></div>
+				<div class="field"><label asp-for="Status">Trạng thái</label>
+					<select class="input" asp-for="Status"><option value="Active">Đang bật</option><option value="Inactive">Đã tắt</option></select>
+					<span class="err" asp-validation-for="Status"></span></div>
+			</div>
+			<p class="muted" style="font-size:13px">Mã giảm giá chỉ áp dụng cho tiền vé, không áp dụng cho bắp nước.</p>
+			<button type="submit" class="btn btn-primary">Lưu</button>
+			<a asp-action="Index" class="btn btn-ghost">Hủy</a>
+		</form>
+	</div>
+</section>

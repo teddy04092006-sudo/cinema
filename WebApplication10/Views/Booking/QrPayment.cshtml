@@ -1,0 +1,20 @@
+@model Booking
+@{
+	ViewData["Title"] = "Thanh toán chuyển khoản";
+	var expiresAt = (DateTime)ViewBag.ExpiresAt;
+	var remaining = (int)Math.Max(0, (expiresAt - DateTime.Now).TotalSeconds);
+}
+<section class="wrap" id="qrwait" data-seconds="@remaining" data-paystatus="@Model.Payment?.PaymentStatus"
+		 data-status="@Url.Action("PaymentStatus", "Booking", new { bookingId = Model.BookingId })"
+		 data-next="@Url.Action("Confirmation", "Booking", new { bookingId = Model.BookingId })">
+	<div class="steps" aria-label="Các bước đặt vé">
+		<span><b><i class="fa fa-check" style="font-size:12px"></i></b> Chọn ghế</span><i class="sep"></i>
+		<span class="now"><b>2</b> Thanh toán</span><i class="sep"></i>
+		<span><b>3</b> Nhận vé</span>
+	</div>
+	<partial name="_QrPaymentBody" model="Model" view-data="ViewData" />
+</section>
+
+@section Scripts {
+	<script src="~/js/qrwait.js" asp-append-version="true"></script>
+}

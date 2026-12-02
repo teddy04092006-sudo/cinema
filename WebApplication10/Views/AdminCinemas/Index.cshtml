@@ -1,0 +1,48 @@
+@model List<Cinema>
+@{
+	ViewData["Title"] = "Rạp và phòng chiếu";
+}
+<section class="wrap sec">
+	<div class="page-head">
+		<h1>Rạp và phòng chiếu</h1>
+		<div class="actions"><a asp-action="Create" class="btn btn-primary"><i class="fa fa-plus"></i> Thêm rạp</a></div>
+	</div>
+	@foreach (var c in Model)
+	{
+		<div class="panel">
+			<div class="page-head" style="margin-bottom:8px">
+				<div>
+					<h3 style="margin:0">@c.CinemaName</h3>
+					<div class="muted">@c.Address · @c.Phone</div>
+				</div>
+				<div class="actions">
+					<a asp-action="CreateRoom" asp-route-cinemaId="@c.CinemaId" class="btn btn-ghost btn-sm">Thêm phòng</a>
+					<a asp-action="EditCinema" asp-route-id="@c.CinemaId" class="btn btn-ghost btn-sm">Sửa rạp</a>
+					<form asp-action="DeleteCinema" asp-route-id="@c.CinemaId" method="post" class="inline" onsubmit="return confirm('Xóa rạp này?');">
+						<button type="submit" class="btn btn-danger btn-sm">Xóa rạp</button>
+					</form>
+				</div>
+			</div>
+			<table class="tbl">
+				<thead><tr><th>Phòng</th><th>Loại</th><th class="num">Số ghế</th><th></th></tr></thead>
+				<tbody>
+				@foreach (var r in c.CinemaRooms.OrderBy(r => r.RoomName))
+				{
+					<tr>
+						<td>@r.RoomName</td><td>@r.RoomType</td><td class="num">@r.Capacity</td>
+						<td>
+							<div class="rowact">
+								<a asp-action="EditRoom" asp-route-id="@r.RoomId" class="btn btn-ghost btn-sm">Sửa</a>
+								<form asp-action="DeleteRoom" asp-route-id="@r.RoomId" method="post" class="inline" onsubmit="return confirm('Xóa phòng này và toàn bộ ghế?');">
+									<button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+								</form>
+							</div>
+						</td>
+					</tr>
+				}
+				@if (!c.CinemaRooms.Any()) { <tr><td colspan="4" class="muted">Chưa có phòng chiếu.</td></tr> }
+				</tbody>
+			</table>
+		</div>
+	}
+</section>

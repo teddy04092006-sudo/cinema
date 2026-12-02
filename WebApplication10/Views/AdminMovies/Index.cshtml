@@ -1,0 +1,42 @@
+@model List<Movie>
+@{
+	ViewData["Title"] = "Quản lý phim";
+	var today = DateOnly.FromDateTime(DateTime.Today);
+}
+<section class="wrap sec">
+	<div class="page-head">
+		<h1>Quản lý phim</h1>
+		<div class="actions"><a asp-action="Create" class="btn btn-primary"><i class="fa fa-plus"></i> Thêm phim</a></div>
+	</div>
+	<form method="get" class="filters">
+		<div class="field"><label for="q">Tìm theo tên hoặc thể loại</label><input class="input" id="q" name="q" value="@ViewBag.Q" /></div>
+		<button class="btn btn-ghost" type="submit">Tìm</button>
+	</form>
+	<div class="panel" style="overflow:auto">
+		<table class="tbl">
+			<thead><tr><th>Phim</th><th>Thể loại</th><th>Phát hành</th><th class="num">Phút</th><th>Độ tuổi</th><th>Trạng thái</th><th></th></tr></thead>
+			<tbody>
+			@foreach (var m in Model)
+			{
+				<tr class="@(m.IsActive ? "" : "dim")">
+					<td><b>@m.Title</b></td>
+					<td>@m.Genre</td>
+					<td>@m.ReleaseDate.ToString("dd/MM/yyyy") @(m.ReleaseDate > today ? "(sắp chiếu)" : "")</td>
+					<td class="num">@m.DurationMinutes</td>
+					<td>@m.AgeRating</td>
+					<td><span class="badge @(m.IsActive ? "b-ok" : "b-bad")">@(m.IsActive ? "Đang hiển thị" : "Đang ẩn")</span></td>
+					<td>
+						<div class="rowact">
+							<a asp-action="Edit" asp-route-id="@m.MovieId" class="btn btn-ghost btn-sm">Sửa</a>
+							<form asp-action="Delete" asp-route-id="@m.MovieId" method="post" class="inline" onsubmit="return confirm('Xóa hoặc ẩn phim này?');">
+								<button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+							</form>
+						</div>
+					</td>
+				</tr>
+			}
+			@if (Model.Count == 0) { <tr><td colspan="7" class="muted">Không có phim nào.</td></tr> }
+			</tbody>
+		</table>
+	</div>
+</section>

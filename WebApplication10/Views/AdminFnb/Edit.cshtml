@@ -1,0 +1,25 @@
+@model FnbForm
+@{
+	var isNew = Model.FnbItemId == 0;
+	ViewData["Title"] = isNew ? "Thêm món" : "Sửa món";
+}
+<section class="wrap sec">
+	<div class="page-head"><h1>@ViewData["Title"]</h1></div>
+	<div class="panel formcard">
+		<form method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.FnbItemId.ToString())">
+			<div asp-validation-summary="ModelOnly" class="msg bad"></div>
+			<div class="fgrid">
+				<div class="field full"><label asp-for="Name">Tên món</label><input class="input" asp-for="Name" /><span class="err" asp-validation-for="Name"></span></div>
+				<div class="field"><label asp-for="Category">Nhóm</label>
+					<select class="input" asp-for="Category">
+						@foreach (var c in WebApplication10.Controllers.AdminFnbController.Categories) { <option value="@c">@c</option> }
+					</select><span class="err" asp-validation-for="Category"></span></div>
+				<div class="field"><label asp-for="Price">Giá (đ)</label><input class="input" type="number" step="1000" asp-for="Price" /><span class="err" asp-validation-for="Price"></span></div>
+				<div class="field full"><label asp-for="Description">Mô tả</label><input class="input" asp-for="Description" placeholder="Ví dụ: 1 bắp ngọt vừa + 1 nước ngọt vừa" /><span class="err" asp-validation-for="Description"></span></div>
+				<div class="field full"><label class="check"><input type="checkbox" asp-for="IsActive" /> Đang bán</label></div>
+			</div>
+			<button type="submit" class="btn btn-primary">Lưu</button>
+			<a asp-action="Index" class="btn btn-ghost">Hủy</a>
+		</form>
+	</div>
+</section>

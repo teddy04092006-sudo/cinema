@@ -1,0 +1,67 @@
+@model MovieForm
+@{
+	var isNew = Model.MovieId == 0;
+	ViewData["Title"] = isNew ? "Thêm phim" : "Sửa phim";
+}
+<section class="wrap sec">
+	<div class="page-head"><h1>@ViewData["Title"]</h1></div>
+	<div class="panel formcard">
+		<form method="post" enctype="multipart/form-data" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.MovieId.ToString())">
+			<div asp-validation-summary="ModelOnly" class="msg bad"></div>
+			<div class="fgrid">
+				<div class="field full"><label asp-for="Title">Tên phim</label><input class="input" asp-for="Title" /><span class="err" asp-validation-for="Title"></span></div>
+				<div class="field"><label asp-for="Genre">Thể loại</label><input class="input" asp-for="Genre" placeholder="Hành động, Hài..." /><span class="err" asp-validation-for="Genre"></span></div>
+				<div class="field"><label asp-for="ReleaseDate">Ngày phát hành</label><input class="input" type="date" asp-for="ReleaseDate" value="@Model.ReleaseDate?.ToString("yyyy-MM-dd")" /><span class="err" asp-validation-for="ReleaseDate"></span></div>
+				<div class="field"><label asp-for="DurationMinutes">Thời lượng (phút)</label><input class="input" type="number" asp-for="DurationMinutes" /><span class="err" asp-validation-for="DurationMinutes"></span></div>
+				<div class="field"><label asp-for="AgeRating">Độ tuổi</label><input class="input" asp-for="AgeRating" placeholder="P, T13, T16, T18" /><span class="err" asp-validation-for="AgeRating"></span></div>
+				<div class="field"><label asp-for="Language">Ngôn ngữ</label><input class="input" asp-for="Language" /><span class="err" asp-validation-for="Language"></span></div>
+				<div class="field"><label asp-for="Director">Đạo diễn</label><input class="input" asp-for="Director" /><span class="err" asp-validation-for="Director"></span></div>
+				<div class="field full"><label asp-for="Cast">Diễn viên</label><input class="input" asp-for="Cast" placeholder="Ngăn cách bằng dấu phẩy" /><span class="err" asp-validation-for="Cast"></span></div>
+				<div class="field full"><label asp-for="Description">Mô tả</label><textarea class="input" asp-for="Description"></textarea></div>
+				<div class="field full">
+					<label asp-for="PosterFile">Ảnh poster</label>
+					<div class="uploader">
+						<div class="uploader-prev" id="posterPrev">
+							@if (!string.IsNullOrWhiteSpace(Model.Poster))
+							{
+								<img src="~/images/@Model.Poster" alt="Poster hiện tại" onerror="this.remove()" />
+							}
+							else { <span class="muted">Chưa có ảnh</span> }
+						</div>
+						<div class="uploader-body">
+							<input type="file" asp-for="PosterFile" id="posterFile" accept="image/jpeg,image/png,image/webp,image/gif" class="input" />
+							<span class="hint">Chọn ảnh từ máy (JPG, PNG, WEBP, GIF, tối đa 5 MB). Tỉ lệ đứng 2:3 sẽ đẹp nhất. Ảnh được lưu tự động, không cần chép vào thư mục.</span>
+							<span class="err" asp-validation-for="PosterFile"></span>
+							<details style="margin-top:8px"><summary class="muted" style="cursor:pointer;font-size:13px">Hoặc nhập đường dẫn ảnh có sẵn</summary>
+								<input class="input" asp-for="Poster" placeholder="posters/ten-phim.jpg" style="margin-top:6px" />
+								<span class="err" asp-validation-for="Poster"></span>
+							</details>
+						</div>
+					</div>
+				</div>
+				<div class="field"><label asp-for="TrailerUrl">Link trailer YouTube</label><input class="input" asp-for="TrailerUrl" placeholder="https://www.youtube.com/watch?v=..." /><span class="err" asp-validation-for="TrailerUrl"></span></div>
+				<div class="field full"><label class="check"><input type="checkbox" asp-for="IsActive" /> Hiển thị trên website</label></div>
+			</div>
+			<button type="submit" class="btn btn-primary">Lưu</button>
+			<a asp-action="Index" class="btn btn-ghost">Hủy</a>
+		</form>
+	</div>
+</section>
+
+@section Scripts {
+	<script>
+		(function () {
+			var f = document.getElementById('posterFile'), prev = document.getElementById('posterPrev');
+			if (!f) return;
+			f.addEventListener('change', function () {
+				var file = f.files && f.files[0];
+				if (!file) return;
+				if (file.size > 5 * 1024 * 1024) { alert('Ảnh vượt quá 5 MB, vui lòng chọn ảnh nhỏ hơn.'); f.value = ''; return; }
+				var url = URL.createObjectURL(file);
+				prev.innerHTML = '';
+				var img = document.createElement('img'); img.src = url; img.alt = 'Xem trước poster';
+				prev.appendChild(img);
+			});
+		})();
+	</script>
+}

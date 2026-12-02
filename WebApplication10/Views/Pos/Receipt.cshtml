@@ -1,0 +1,21 @@
+@model Booking
+@{
+	ViewData["Title"] = "Biên nhận đơn #" + Model.BookingId;
+}
+<section class="wrap">
+	<div class="okhead">
+		<div class="okmark"><i class="fa fa-check"></i></div>
+		<h1>Bán vé thành công</h1>
+		<p class="muted">Đơn #@Model.BookingId. In vé giao cho khách và đưa bắp nước nếu có.@(string.IsNullOrWhiteSpace(Model.ContactEmail) ? "" : " Vé điện tử đã được gửi tới " + Model.ContactEmail + ".")</p>
+	</div>
+
+	<partial name="_BookingTickets" model="Model" />
+
+	<div class="panel" style="max-width:820px;margin:14px auto 0">
+		<div class="actions no-print">
+			<button type="button" class="btn btn-brass" onclick="window.print()"><i class="fa fa-print"></i> In vé</button>
+			<a asp-action="Index" class="btn btn-primary">Bán vé tiếp</a>
+			<a asp-controller="Changes" asp-action="Create" asp-route-bookingId="@Model.BookingId" class="btn btn-ghost">Yêu cầu đổi/trả</a>
+		</div>
+	</div>
+</section>

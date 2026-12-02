@@ -1,0 +1,41 @@
+@model RoomForm
+@{
+	var isNew = Model.RoomId == 0;
+	ViewData["Title"] = isNew ? "Thêm phòng chiếu" : "Sửa phòng chiếu";
+}
+<section class="wrap sec">
+	<div class="page-head"><div><h1>@ViewData["Title"]</h1><div class="muted">Rạp @ViewBag.CinemaName</div></div></div>
+	<div class="panel formcard">
+		@if (isNew)
+		{
+			<form method="post" asp-action="CreateRoom" asp-route-cinemaId="@Model.CinemaId">
+				<div asp-validation-summary="ModelOnly" class="msg bad"></div>
+				<div class="fgrid">
+					<div class="field"><label asp-for="RoomName">Tên phòng</label><input class="input" asp-for="RoomName" /><span class="err" asp-validation-for="RoomName"></span></div>
+					<div class="field"><label asp-for="RoomType">Loại phòng</label>
+						<select class="input" asp-for="RoomType">@foreach (var t in WebApplication10.Controllers.AdminCinemasController.RoomTypes) { <option value="@t">@t</option> }</select>
+						<span class="err" asp-validation-for="RoomType"></span></div>
+					<div class="field"><label asp-for="Rows">Số hàng ghế</label><input class="input" type="number" asp-for="Rows" /><span class="err" asp-validation-for="Rows"></span></div>
+					<div class="field"><label asp-for="Cols">Số ghế mỗi hàng</label><input class="input" type="number" asp-for="Cols" /><span class="err" asp-validation-for="Cols"></span></div>
+				</div>
+				<p class="muted" style="font-size:13px">Hệ thống tự sinh sơ đồ ghế: hàng cuối là ghế đôi, từ hàng thứ 3 là VIP, hai hàng đầu là ghế thường. Sau khi tạo không đổi được số ghế.</p>
+				<button type="submit" class="btn btn-primary">Tạo phòng và sinh ghế</button>
+				<a asp-action="Index" class="btn btn-ghost">Hủy</a>
+			</form>
+		}
+		else
+		{
+			<form method="post" asp-action="EditRoom" asp-route-id="@Model.RoomId">
+				<div asp-validation-summary="ModelOnly" class="msg bad"></div>
+				<div class="fgrid">
+					<div class="field"><label asp-for="RoomName">Tên phòng</label><input class="input" asp-for="RoomName" /><span class="err" asp-validation-for="RoomName"></span></div>
+					<div class="field"><label asp-for="RoomType">Loại phòng</label>
+						<select class="input" asp-for="RoomType">@foreach (var t in WebApplication10.Controllers.AdminCinemasController.RoomTypes) { <option value="@t">@t</option> }</select>
+						<span class="err" asp-validation-for="RoomType"></span></div>
+				</div>
+				<button type="submit" class="btn btn-primary">Lưu</button>
+				<a asp-action="Index" class="btn btn-ghost">Hủy</a>
+			</form>
+		}
+	</div>
+</section>

@@ -1,0 +1,37 @@
+@model List<Promotion>
+@{
+	ViewData["Title"] = "Quản lý khuyến mãi";
+	var today = DateOnly.FromDateTime(DateTime.Today);
+}
+<section class="wrap sec">
+	<div class="page-head">
+		<h1>Quản lý khuyến mãi</h1>
+		<div class="actions"><a asp-action="Create" class="btn btn-primary"><i class="fa fa-plus"></i> Thêm mã</a></div>
+	</div>
+	<div class="panel" style="overflow:auto">
+		<table class="tbl">
+			<thead><tr><th>Mã</th><th>Giảm</th><th>Thời gian</th><th class="num">Còn lại</th><th>Trạng thái</th><th></th></tr></thead>
+			<tbody>
+			@foreach (var p in Model)
+			{
+				var live = p.Status == "Active" && p.StartDate <= today && p.EndDate >= today && p.Quantity > 0;
+				<tr class="@(live ? "" : "dim")">
+					<td class="mono"><b>@p.PromotionCode</b></td>
+					<td>@(p.DiscountType == "Percentage" ? p.DiscountValue.ToString("0.##") + "%" : p.DiscountValue.ToString("N0") + " đ")</td>
+					<td>@p.StartDate.ToString("dd/MM/yyyy") - @p.EndDate.ToString("dd/MM/yyyy")</td>
+					<td class="num">@p.Quantity</td>
+					<td><span class="badge @(live ? "b-ok" : "b-bad")">@(live ? "Đang áp dụng" : p.Status != "Active" ? "Đã tắt" : p.Quantity <= 0 ? "Hết lượt" : "Ngoài thời gian")</span></td>
+					<td>
+						<div class="rowact">
+							<a asp-action="Edit" asp-route-id="@p.PromotionId" class="btn btn-ghost btn-sm">Sửa</a>
+							<form asp-action="Delete" asp-route-id="@p.PromotionId" method="post" class="inline" onsubmit="return confirm('Xóa hoặc tắt mã này?');">
+								<button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+							</form>
+						</div>
+					</td>
+				</tr>
+			}
+			</tbody>
+		</table>
+	</div>
+</section>

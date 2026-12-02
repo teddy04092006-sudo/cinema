@@ -1,0 +1,68 @@
+@model Booking
+@{
+	var b = Model;
+	var completed = b.BookingStatus == BookingStatuses.Completed;
+	var canRequest = ViewBag.CanRequestChange is true;
+	var hasPending = ViewBag.HasPendingRequest is true;
+	ViewData["Title"] = completed ? "Vé của bạn" : "Đơn " + BookingStatuses.Label(b.BookingStatus).ToLower();
+}
+
+<section class="wrap">
+	<div class="okhead">
+		@if (completed)
+		{
+			<div class="okmark"><i class="fa fa-check"></i></div>
+			<h1>Đặt vé thành công</h1>
+			<p class="muted">Đưa mã QR của từng ghế cho nhân viên soát vé tại rạp. Vé điện tử cũng được gửi qua email của bạn.</p>
+		}
+		else
+		{
+			<div class="okmark" style="background:var(--velvet-2);color:#fff"><i class="fa fa-times"></i></div>
+			<h1>@(b.BookingStatus == BookingStatuses.Refunded ? "Vé đã được trả" : "Đơn đặt vé không còn hiệu lực")</h1>
+			<p class="muted">@(b.BookingStatus == BookingStatuses.Refunded ? "Quản lý đã duyệt trả vé. Ghế đã được nhả và vé đã bị hủy." : "Các ghế đã được trả lại.")</p>
+			@if (b.BookingStatus == BookingStatuses.Refunded)
+			{
+				var refund = b.ChangeRequests.Where(r => r.RequestType == ChangeTypes.Refund && r.Status == ChangeStatuses.Approved)
+					.OrderByDescending(r => r.RefundedAt ?? r.ReviewedAt).FirstOrDefault();
+				if (refund != null && refund.RefundMethod == RefundMethods.Wallet)
+				{
+					<p class="muted">Đã hoàn <b>@(refund.RefundAmount?.ToString("N0")) đ</b> vào Ví AOV của bạn lúc @(refund.RefundedAt?.ToString("HH:mm dd/MM/yyyy")) (mã giao dịch <span class="mono">@refund.RefundTransactionCode</span>).
+					@if (User.IsCustomer()) { <a asp-controller="Wallet" asp-action="Index">Xem ví</a> }</p>
+				}
+				else if (refund != null && refund.RefundMethod == RefundMethods.Counter)
+				{
+					<p class="muted">Đơn mua tại quầy: khoản hoàn <b>@(refund.RefundAmount?.ToString("N0")) đ</b> được trả trực tiếp tại quầy.</p>
+				}
+			}
+		}
+	</div>
+
+	<partial name="_BookingTickets" model="Model" />
+
+	<div class="panel" style="max-width:820px;margin:14px auto 0">
+		<div class="actions no-print">
+			@if (User.IsCustomer())
+			{
+				<a asp-controller="Booking" asp-action="MyTickets" class="btn btn-ghost">Vé của tôi</a>
+			}
+			@if (completed)
+			{
+				<button type="button" class="btn btn-brass" onclick="window.print()"><i class="fa fa-print"></i> In vé</button>
+			}
+			<a asp-controller="Home" asp-action="Index" class="btn btn-ghost">Về trang chủ</a>
+			@if (canRequest)
+			{
+				<a asp-controller="Changes" asp-action="Create" asp-route-bookingId="@b.BookingId" asp-route-type="Exchange" class="btn btn-ghost">Đổi suất</a>
+				<a asp-controller="Changes" asp-action="Create" asp-route-bookingId="@b.BookingId" asp-route-type="Refund" class="btn btn-ghost" style="color:var(--bad)">Trả vé</a>
+			}
+		</div>
+		@if (hasPending)
+		{
+			<p class="muted no-print" style="font-size:13px;margin:14px 0 0">Đơn này đang có yêu cầu đổi/trả chờ quản lý duyệt. <a asp-controller="Changes" asp-action="Mine">Xem yêu cầu</a>.</p>
+		}
+		else if (completed && !canRequest && b.Showtime.StartTime > DateTime.Now && (User.IsCustomer() || User.IsStaffOnly()))
+		{
+			<p class="muted no-print" style="font-size:13px;margin:14px 0 0">Chỉ gửi được yêu cầu đổi/trả trước giờ chiếu ít nhất @Pricing.CancelBeforeHours tiếng và khi chưa dùng vé. Mọi yêu cầu đều cần quản lý duyệt.</p>
+		}
+	</div>
+</section>
