@@ -17,3 +17,5 @@ dotnet build
 dotnet ef database update
 dotnet run
 ```
+
+[![CI](https://github.com/teddy04092006-sudo/cinema/actions/workflows/ci.yml/badge.svg)](https://github.com/teddy04092006-sudo/cinema/actions/workflows/ci.yml)
